@@ -50,20 +50,20 @@ Hosts that run the model behind a UI, endpoint or notebook. Free tiers are CPU-o
 
 ### Top picks
 
-| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
-| --- | --- | --- | --- | --- | --- |
-| [Streamlit Community Cloud](https://streamlit.io/cloud) | Public Python UI, small CPU models | Free plan | Hosted CPU app | No | RAM limits and [hibernation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) |
-| [Render](https://render.com/) | Custom HTTP endpoint, CPU containers | Free plan | 750 instance-hours per workspace monthly | Varies | Sleeps after 15 idle minutes. [Limits](https://render.com/docs/free) |
-| [Hugging Face Spaces ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) | Gradio GPU demo for compatible models | Free plan | Up to 2 Spaces per eligible account | No | Verified email, account older than 30 days, queues |
-| [Google Colab](https://colab.research.google.com/) | Runnable evaluation notebook | Free plan | Variable CPU, GPU and TPU sessions | No | Google account to run. [Session limits](https://research.google.com/colaboratory/faq.html) |
-| [Modal](https://modal.com/) | Custom models served on CPU or GPU | Monthly credit | $30/month on Starter | Yes | [Overages are billed](https://modal.com/docs/guide/billing) |
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit | Public URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Streamlit Community Cloud](https://streamlit.io/cloud) | Public Python UI, small CPU models | Free plan | Hosted CPU app | No | RAM limits and [hibernation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) | `name.streamlit.app`. Auto-generated, can be customized |
+| [Render](https://render.com/) | Custom HTTP endpoint, CPU containers | Free plan | 750 instance-hours per workspace monthly | Varies | Sleeps after 15 idle minutes. [Limits](https://render.com/docs/free) | `name.onrender.com` per service. Name-based |
+| [Hugging Face Spaces ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) | Gradio GPU demo for compatible models | Free plan | Up to 2 Spaces per eligible account | No | Verified email, account older than 30 days, queues | `huggingface.co/spaces/user/name`. Name-based |
+| [Google Colab](https://colab.research.google.com/) | Runnable evaluation notebook | Free plan | Variable CPU, GPU and TPU sessions | No | Google account to run. [Session limits](https://research.google.com/colaboratory/faq.html) | Fixed share link to the notebook |
+| [Modal](https://modal.com/) | Custom models served on CPU or GPU | Monthly credit | $30/month on Starter | Yes | [Overages are billed](https://modal.com/docs/guide/billing) | `workspace--app-function.modal.run`. Name-based |
 
 ### More options
 
-| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
-| --- | --- | --- | --- | --- | --- |
-| [Hugging Face model widgets](https://huggingface.co/docs/hub/models-widgets) | Interactive preview on a model card | Check terms | Depends on model and provider | Varies | Only for weights served by a partner |
-| [Kaggle Notebooks](https://www.kaggle.com/code) | Runnable evaluation notebook | Free plan | CPU and quota-limited accelerators | No | Kaggle account to run. [Notebook docs](https://www.kaggle.com/docs/notebooks) |
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit | Public URL |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Hugging Face model widgets](https://huggingface.co/docs/hub/models-widgets) | Interactive preview on a model card | Check terms | Depends on model and provider | Varies | Only for weights served by a partner | On the model page, `huggingface.co/user/model` |
+| [Kaggle Notebooks](https://www.kaggle.com/code) | Runnable evaluation notebook | Free plan | CPU and quota-limited accelerators | No | Kaggle account to run. [Notebook docs](https://www.kaggle.com/docs/notebooks) | `kaggle.com/code/user/name`. Name-based |
 
 <details>
 <summary>Notes and sources</summary>

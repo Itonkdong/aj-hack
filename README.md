@@ -15,6 +15,7 @@ Each section has **Top picks** (up to five) and **More options**.
 | You built… | Provider tables |
 | --- | --- |
 | **A web app (frontend, backend, database)** | [Quick start](01-web-apps-and-apis.md#quick-start) · [Frontend](01-web-apps-and-apis.md#1-frontend) · [Backend](01-web-apps-and-apis.md#2-backend) · [All-in-one platforms](01-web-apps-and-apis.md#3-all-in-one-platforms) |
+| **An app running on your laptop, no deployment** | [Tunnel from your machine](01-web-apps-and-apis.md#5-alternative-tunnel-from-your-machine) |
 | **Something paid with cloud or student credits** | [Cloud and student credits](01-web-apps-and-apis.md#appendix-cloud-and-student-credits) |
 | **A database or cache** | [SQL](02-databases-and-storage.md#sql-and-relational-databases) · [NoSQL, key-value and analytics](02-databases-and-storage.md#document-key-value-and-analytics-stores) |
 | **File uploads or media** | [Object storage, uploads and media](02-databases-and-storage.md#object-storage-uploads-and-media) |
@@ -36,6 +37,7 @@ Each provider name links to its official page.
 | **Included usage or credit** | How much you get for free, and for how long |
 | **Card needed** | Whether signup needs a payment card: see [card labels](#card-labels) |
 | **Main limit** | What stops or starts costing money first, such as idle sleep, expiring credit or a request cap |
+| **Public URL** | Hosting tables only: the default address and whether it is name-based or random. It stays the same across redeploys |
 
 ### Access types
 
