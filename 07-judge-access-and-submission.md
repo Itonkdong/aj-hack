@@ -2,7 +2,7 @@
 
 [Back to the guide](README.md)
 
-Use this handoff alongside the organizer’s submission instructions. The 12–13 December event page lists indicative access to models, data and GPU infrastructure and directs teams to Discord for final resource terms. Confirm the submission channel, required links, review window, and whether an approved private link is acceptable there. Use VEZILKA assets only in ways the organizer permits. [Official VEZILKA event page](https://vezilka.ai/hackathon/)
+Use this handoff alongside the organizer’s submission instructions. Confirm the submission channel, required links, review window, and whether judges can use a private link. [Official VEZILKA event page](https://vezilka.ai/hackathon/)
 
 ## Give judges a clear starting point
 

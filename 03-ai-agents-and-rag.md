@@ -1,100 +1,169 @@
 # AI agents, RAG, and interactive demos
 
-Provider documentation checked **4 December 2026**. [Back to the guide](README.md)
+Provider documentation checked **4 December 2026**. [Back to the guide](README.md) · [Tier and billing key](README.md#what-the-access-types-mean)
 
-Eligibility, quotas, account verification, and model availability can vary. Confirm the plan and model in your team's account before committing to a stack.
-
-## Choose a route
-
-| What you built | A practical deployment | What judges open |
-| --- | --- | --- |
-| Python chatbot, document Q&A, classifier, or data demo | Public Streamlit Community Cloud app. Put a small, approved corpus and a prebuilt index in the repo, or connect to a hosted store. Call the model from Python using a team-owned key. | Public `.streamlit.app` URL and a sample task |
-| JavaScript agent or RAG app | Cloudflare Workers for the API and assets, Workers AI for a supported model, and a prebuilt index, Vectorize, or AI Search for retrieval. Use Workflows for multi-step jobs that need to resume. | Public app URL and a sample task |
-| No-code chatbot or RAG workflow | Dify Cloud Sandbox for a small hosted preview, or self-host Dify or n8n and provide a separate public UI or limited endpoint. | Published web app or team UI |
-| Small custom model that fits on a laptop or in a browser | Browser inference with Transformers.js or WebLLM on a static host. For local review, publish a reproducible runner with model and input links. | Public static URL or local run instructions |
-| Custom model that needs a server GPU | An eligible public ZeroGPU Gradio Space for compatible short GPU calls, or Modal with billing and a credit budget. Publish the weights and evaluation instructions as well. | Public app plus model link, or a documented endpoint |
-| Agent that takes minutes or needs approval | App returns a job ID. A durable workflow or worker stores progress and resumes after interruption or approval. The app streams or polls updates. | Public demo with a visible job status |
-
-Most teams need a UI, an app runtime, and inference. RAG adds ingestion and retrieval, and commonly an embedding model and a vector index. A reranker is optional. For a small, fixed collection, a prebuilt FAISS index or text search can be enough. Record the embedding model and reuse it to embed queries. Give judges a few Macedonian questions and show the retrieved sources beside the answers.
-
-See [web and API hosting](01-web-apps-and-apis.md), [database and vector-store options](02-databases-and-storage.md), [publishing models](04-models.md), and [judge access and submission](07-judge-access-and-submission.md).
+[Demo hosting and agents](#public-demo-hosting-and-agent-runtimes) · [Inference APIs](#hosted-inference-apis) · [Retrieval and tools](#retrieval-and-agent-tools) · [Run your own model](#run-your-own-model) · [Choose a route](#choose-a-route) · [Paid alternatives](#paid-alternatives)
 
 ## Public demo hosting and agent runtimes
 
-| Platform | Free or credit route | Fit and limits for judging |
-| --- | --- | --- |
-| Streamlit Community Cloud | Free hosted Python apps from GitHub. | Works for Python dashboards, chat, and one-process RAG. Apps hibernate after 12 hours without traffic. Check cold start and memory from the public URL. [Hosting](https://docs.streamlit.io/deploy/streamlit-community-cloud) · [Sharing](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app) · [App lifecycle](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) |
-| Hugging Face Static or ZeroGPU Spaces | Static Spaces are free. Free personal accounts with verified email, in good standing and older than 30 days, can host up to two ZeroGPU Gradio Spaces. | Static can run browser inference. ZeroGPU needs Gradio and compatible PyTorch code. Its published daily GPU quota is two minutes for anonymous visitors and five minutes for free signed-in accounts, with queue priority varying by account. Test logged out. [Spaces](https://huggingface.co/docs/hub/spaces-overview) · [ZeroGPU requirements and quotas](https://huggingface.co/docs/hub/spaces-zerogpu) |
-| Hugging Face Gradio or Docker Spaces on dedicated compute | Creating a new Gradio or Docker Space on dedicated compute requires personal PRO or an organization Team or Enterprise plan. CPU Basic has no hourly hardware charge. Community hardware grants are discretionary. | Useful if someone already has a qualifying plan, or a grant is confirmed. Docker supports custom runtimes. Default disk is ephemeral. [Space creation and hardware](https://huggingface.co/docs/hub/spaces-overview) · [GPU grants and sleep settings](https://huggingface.co/docs/hub/spaces-gpus) |
-| Gradio share link from your machine | Free temporary tunnel from a running Gradio process. | Useful during a staffed judging slot. The computer and process must stay running. The Gradio documentation gives different durations for its share URLs, so check the expiry printed by your running app. [Share guide](https://gradio.app/guides/sharing-your-app) · [How share tunnels work](https://gradio.app/guides/understanding-gradio-share-links) |
-| General Python or Docker hosting | Use an eligible free or credited host from the [web hosting guide](01-web-apps-and-apis.md). | Package FastAPI, Gradio, Chainlit, Django, or a custom API without tying the UI to a specific AI provider. Check RAM, timeouts, idle sleep, and whether a persistent or background worker is available. |
-| Cloudflare Workers, Durable Objects, and Workflows | Workers Free supports SQL-backed Durable Objects and a limited Workflows allocation. At publication, Workflows lists 3,000 steps per day and a 10 ms CPU allowance per invocation on Free. | Good for I/O-heavy TypeScript/JavaScript agents calling model APIs, persisted session state, or durable steps. Test the whole flow on the selected CPU limits. Extra services such as model calls have their own limits. [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) · [Workflows pricing](https://developers.cloudflare.com/workflows/reference/pricing/) |
-| Cloudflare AI Search | Workers Free includes 1,000 semantic and 1,000 full-text queries a month, plus ingestion and storage limits. Usage-based billing started 1 December 2026. | Managed retrieval for accessible sites and documents. Managed embeddings and reranking are included in AI Search usage. Generation and optional query rewriting use the applicable model service. [Limits and pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/) · [Billing date](https://developers.cloudflare.com/changelog/post/2026-11-02-billing-postponed-default-sync-interval/) |
-| Dify Cloud or self-hosted Dify | Dify Cloud Sandbox provides 200 message credits and a 50-document limit. Self-hosting uses your team's infrastructure and model provider. | Publish a testable web app, embed, or API. Check which actions use the included credits and any limits on your linked model provider. [Cloud pricing](https://dify.ai/pricing/dify-cloud) · [Publishing routes](https://dify.ai/dify-cloud) |
-| n8n Cloud or self-hosted Community Edition | Cloud has a limited free trial. Community Edition is free software under the Sustainable Use License and needs a host. | Give judges your app or demo workflow entry point. Keep your editor private. Check license permission if users supply their own credentials, use the editor, or consume n8n features as part of a product. [Plans](https://n8n.io/pricing/) · [Cloud trial](https://support.n8n.io/article/how-do-i-cancel-my-trial) · [Community license](https://docs.n8n.io/n8n-community-license) |
-| LangSmith Deployment | One Small Agent Server is included in the paid Plus plan. The free Developer plan covers development features such as limited tracing. | If your team already has Plus, deploy compatible LangGraph agents as an API and add a judge-facing UI. Model calls have separate costs. Review tracing and data settings before sending real documents to the agent. [Plans and deployment limits](https://www.langchain.com/pricing) · [Agent Server](https://docs.langchain.com/langsmith/data-plane) |
-| Amazon Bedrock AgentCore | AWS lists AgentCore on its new Free plan. Free allowances are feature-specific, and infrastructure, tools, or model calls can be priced separately. | Managed agent runtime and tools. Use the current AgentCore product for new builds. Confirm compute type, quotas, and model access with an end-to-end test. [AWS Free plan coverage](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) · [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/) · [Runtime limits](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html) |
+**Top picks**
 
-Flowise's original project reached end of life on 31 August 2026. Existing projects can use a maintained fork or migration path. [Flowise sunset and archive](https://flowiseai.com/sunset)
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud) | Python apps, chat, dashboards | Free plan | Hosted apps from GitHub | No | Sleeps after 12 hours idle |
+| [Cloudflare Workers](https://developers.cloudflare.com/workers/) | JS/TS APIs, assets, agent runtimes | Free plan | 100,000 Worker requests/day | No | 10 ms CPU/request |
+| [Dify Cloud](https://dify.ai/dify-cloud) | Chatbots, RAG web apps, APIs | Free plan | 200 message credits, 50 documents | Check signup | Provider quotas after included credits |
+| [Hugging Face ZeroGPU Spaces](https://huggingface.co/docs/hub/spaces-zerogpu) | Gradio, shared GPU inference | Free plan | Two Spaces per eligible account | No | Two GPU minutes/day for anonymous visitors |
+| [Cloudflare Workflows](https://developers.cloudflare.com/workflows/) | Durable jobs, retries, resumable steps | Free plan | 3,000 steps/day | No | 10 ms CPU/invocation |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face Static Spaces](https://huggingface.co/docs/hub/spaces-sdks-static) | Static sites, browser inference | Free plan | Static hosting | No | Browser-side compute only |
+| [Gradio share links](https://gradio.app/guides/sharing-your-app) | Public link to a local app | Free plan | Temporary tunnel | No | Host machine must stay running |
+| [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/) | Stateful agents, sessions | Free plan | SQL-backed storage allowance | No | Storage and operation limits |
+| [Dify self-hosted](https://github.com/langgenius/dify) | Workflow editor, RAG, API | Bring your own compute | Free software | N/A | Bring hosting and model access |
+| [n8n Cloud](https://n8n.io/pricing/) | Hosted automations, AI workflows | Limited trial | Limited cloud trial | No | Trial expires |
+| [n8n Community Edition](https://docs.n8n.io/deploy/host-n8n/) | Self-hosted automations, AI workflows | Bring your own compute | Free software | N/A | License conditions and hosting |
+| [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/) | Managed agent runtime and tools | One-time credit | AWS Free Plan credits | Varies | Model, tool and runtime charges |
+
+- **Streamlit.** A public app URL opens in a browser. Test wake-up time and memory with a signed-out session. [Sharing](https://docs.streamlit.io/deploy/streamlit-community-cloud/share-your-app) · [App lifecycle](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)
+- **Hugging Face and Gradio.** Free ZeroGPU hosting requires a verified account older than 30 days in good standing. Free signed-in visitors have five GPU minutes/day. For a local Gradio share link, use the expiry printed by your running app. [ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) · [Share links](https://gradio.app/guides/understanding-gradio-share-links)
+- **Cloudflare.** Workflows can wait for network calls or resume steps. Inference has a separate quota. Check the Durable Objects storage limits if the app keeps session state. [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) · [Workflows pricing](https://developers.cloudflare.com/workflows/reference/pricing/)
+- **Dify and n8n.** Dify's message credits let you try supported models before switching to your own key. Keep the n8n editor private and check the license conditions if users supply credentials or consume its features as part of a product. The n8n Cloud trial excludes its public management API. [Dify pricing](https://dify.ai/pricing/dify-cloud) · [n8n trial](https://support.n8n.io/article/how-do-i-cancel-my-trial) · [n8n trial API](https://support.n8n.io/article/can-i-have-api-access-while-i-m-on-a-trial) · [n8n license](https://docs.n8n.io/n8n-community-license)
+- **AgentCore.** Pair the deployment with a separate judge-facing UI. Check model costs, feature limits, and the metering for your compute type. [AWS Free Plan coverage](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) · [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/) · [Runtime quotas](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html)
+
+For FastAPI, Chainlit, Django, or your own Docker app, compare the [web and API hosts](01-web-apps-and-apis.md). Check memory, connection timeouts, idle sleep, and background processing for your stack.
 
 ## Hosted inference APIs
 
-An inference API supplies model output. Pair it with a public app or an explicitly provisioned test endpoint. Your team key belongs in host secrets. Judges should be able to test through your app without signing up for the inference provider.
-
 ### Recurring free or evaluation access
 
-| Provider | Free access and practical limits | Suitable uses |
-| --- | --- | --- |
-| Cloudflare Workers AI | Workers Free includes 10,000 Neurons daily, reset at midnight UTC. Consumption depends on model and task, and some models require paid billing. Free-plan operations fail after the daily allowance. | Text generation, embeddings, speech, vision, or reranking depending on model. Can call through a Worker binding or from another backend. [Pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Model catalog](https://developers.cloudflare.com/workers-ai/models/) |
-| Gemini Developer API | A no-payment-method tier covers select models with project/model quotas. Google explicitly lists North Macedonia. Check age and audience rules below. | Text or multimodal input, embeddings, selected audio models, and model tools. Price and availability vary per model or tool. [Available regions](https://aistudio.google.com/docs/available-regions) · [Model prices](https://ai.google.dev/gemini-api/docs/pricing) · [Rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) |
-| Firebase AI Logic with Gemini Developer API | Spark can use the Developer API's free tier without linking Cloud Billing. Linking billing makes Developer API calls pay-as-you-go. | Managed proxy for a Firebase web or mobile client. Turn on App Check and apply app-level usage limits. Firebase AI Logic's client SDKs do not offer embeddings or semantic retrieval. [Pricing and billing](https://firebase.google.com/docs/ai-logic/pricing?api=dev) · [Capability comparison](https://firebase.google.com/docs/ai-logic/faq-and-troubleshooting?api=dev) · [Web and App Check setup](https://firebase.google.com/docs/ai-logic/get-started?platform=web) |
-| GroqCloud Free | Free tier with organization- and model-level rate limits. Payment method required to upgrade to the Developer plan. | Fast generation and selected vision or speech-to-text models. Confirm the exact model and its Free-tier limits in the console before the demo. [Billing](https://console.groq.com/docs/billing-faqs) · [Limits](https://console.groq.com/docs/rate-limits) · [Models](https://console.groq.com/docs/models) |
-| OpenRouter free models | Free model routes can run without buying credits. Published limits are 20 requests per minute and 50 per day. Purchasing at least $10 of credit raises the free route limit to 1,000 requests per day. | Compare text or selected multimodal models. Confirm tool support and provider-specific data policies. Use only free model IDs if the backend must stay at zero cost. [Pricing](https://openrouter.ai/pricing) · [Free models](https://openrouter.ai/collections/free-models/) · [Data practices](https://openrouter.ai/privacy/) |
-| Cohere evaluation key | A limited free evaluation key. Cohere distinguishes trial from production usage. | Evaluate Command, Embed, and Rerank. Check the trial conditions for your audience and the request caps for your endpoint. [Evaluation keys and limits](https://docs.cohere.com/v2/docs/rate-limits) · [Terms FAQ](https://docs.cohere.com/v2/docs/cohere-faqs) |
-| ElevenLabs Free | Free recurring audio allowance and API access for supported models, with non-commercial use and attribution. | Voice demos, text to speech, or transcription. Read the per-model allowance on the current pricing page and verify language support with a real test clip. [API plans](https://elevenlabs.io/pricing/api) · [Free use terms](https://elevenlabs.io/docs/overview/administration/billing) |
+**Top picks**
 
-**Gemini audience and data rules.** Google requires API users to be at least 18 and restricts use in clients directed toward or likely to be accessed by minors. It limits access to listed regions and requires Paid Services when making client applications available to users in the EEA, Switzerland, or the UK. For permitted unpaid use in North Macedonia, Google says prompts and responses may be used for product improvement and may be human-reviewed. Use public or synthetic material, and choose a different provider or local model if the terms do not fit the demo audience. The same Developer API terms matter when Firebase AI Logic proxies requests to it. [Gemini API terms](https://aistudio.google.com/docs/terms)
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) | Text, vision, speech, embeddings, reranking | Free plan | 10,000 Neurons/day | No | Usage varies by model |
+| [GroqCloud](https://console.groq.com/) | Text, selected vision, transcription | Free plan | Model-specific quotas | No | Shared organization limits |
+| [OpenRouter](https://openrouter.ai/collections/free-models/) | Text, selected multimodal models | Free plan | 20 requests/min, 50/day | No | Free model availability varies |
+| [Gemini Developer API](https://aistudio.google.com/) | Text, vision, audio, embeddings, tools | Free plan | Select models within project quotas | No | Age, audience and region rules |
+| [ElevenLabs](https://elevenlabs.io/pricing/api) | Speech, voice agents, transcription | Free plan | Monthly audio allowance | No | Non-commercial with attribution |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Firebase AI Logic](https://firebase.google.com/products/firebase-ai-logic) | Gemini proxy for web and mobile | Free plan | Developer API quota on Spark | No | Embeddings need a separate route |
+| [Cohere](https://cohere.com/) | Text, embeddings, reranking | Limited trial | Limited evaluation key | Check signup | Evaluation use |
+
+- **Cloudflare Workers AI.** Neurons measure model usage. The quota resets at midnight UTC. Some models require paid billing. [Pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Model catalog](https://developers.cloudflare.com/workers-ai/models/)
+- **Gemini and Firebase.** Google lists North Macedonia. Gemini Developer API users must be 18 or older. Clients likely to be used by minors are excluded, and clients offered in the EEA, Switzerland, or the UK require Paid Services. Google may use unpaid prompts and responses in North Macedonia for product improvement and human review. Use public or synthetic inputs. Firebase AI Logic applies the same API terms. Use App Check and remember that linking Cloud Billing makes Developer API calls pay-as-you-go. [Markets](https://aistudio.google.com/docs/available-regions) · [API terms](https://aistudio.google.com/docs/terms) · [Models](https://ai.google.dev/gemini-api/docs/pricing) · [Quotas](https://ai.google.dev/gemini-api/docs/rate-limits) · [Firebase billing](https://firebase.google.com/docs/ai-logic/pricing?api=dev) · [Firebase capabilities](https://firebase.google.com/docs/ai-logic/faq-and-troubleshooting?api=dev) · [App Check](https://firebase.google.com/docs/ai-logic/get-started?platform=web)
+- **Groq and OpenRouter.** Check GroqCloud's exact model quota in the account. A $10 OpenRouter credit purchase raises the free-route daily limit to 1,000 requests. Free routes have provider-specific data terms and vary in tool support. [Groq billing](https://console.groq.com/docs/billing-faqs) · [Groq limits](https://console.groq.com/docs/rate-limits) · [Groq models](https://console.groq.com/docs/models) · [OpenRouter pricing](https://openrouter.ai/pricing) · [OpenRouter privacy](https://openrouter.ai/privacy/)
+- **Cohere and ElevenLabs.** Check Cohere's evaluation conditions for the judges' intended access. Test Macedonian with the exact ElevenLabs model you plan to use. [Cohere limits](https://docs.cohere.com/v2/docs/rate-limits) · [Cohere FAQs](https://docs.cohere.com/v2/docs/cohere-faqs) · [ElevenLabs free use terms](https://elevenlabs.io/docs/overview/administration/billing)
 
 ### Trial credits and conditional offers
 
-| Provider | Trial or credit route | Suitable uses and checks |
-| --- | --- | --- |
-| Cerebras Inference | New accounts get $5 after verifying a payment method. Credits expire after 30 days. API access stops when the trial ends or the balance is gone until you buy credits. | Fast text generation and model-dependent multimodal input. Check the per-model trial limits and use a short test request first. [Trial and rate limits](https://inference-docs.cerebras.ai/support/rate-limits) |
-| NVIDIA API Catalog (NIM) | NVIDIA documents hosted developer trial credits. Check your account’s actual grant, applicable model limits and license. | Evaluate catalog models or download supported NIMs for separate hardware. [Official program announcement](https://developer.nvidia.com/blog/?p=86238) · [Catalog](https://build.nvidia.com/) |
-| Deepgram | Advertises a one-time $200 promotional credit without a credit card. | Speech-to-text, text-to-speech, and voice agents. Telephony, UI hosting, and other services can have separate charges. Test Macedonian input on the selected model. [Pricing and credit](https://deepgram.com/pricing) · [Voice agent example](https://developers.deepgram.com/docs/outbound-telephony-agent) |
-| AssemblyAI | Up to $50 in free audio processing for eligible signups. A card upgrades the account. | Prerecorded and streaming speech-to-text. Choose a supported language and model. [Trial details](https://support.assemblyai.com/articles/5370767329-can-i-sign-up-for-free) |
-| Replicate | A limited selection of models can be tried without buying credit. Subsequent or other model runs may require prepaid funds. | Quick image, audio, or video demos. A limited trial on a model page does not make a custom Cog deployment free. Test the exact API route before relying on it. [Try-for-free collection](https://replicate.com/collections/try-for-free) · [Billing](https://replicate.com/docs/topics/billing/) |
-| Amazon Bedrock | Eligible new AWS accounts get $100 at signup and can earn up to $100 more. AWS lists Bedrock on the new Free plan, which ends after six months or when credits run out. Most new customers can sign up without a payment method. AWS may request one for identity verification or a different signup flow. | Text, embedding, reranking and multimedia models vary by region. Some model access requires Marketplace permissions or extra setup, and Marketplace charges can have different terms. Test the selected model with your account before using it in the demo. [AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/) · [Free plan services](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) · [Model access](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) |
-| Microsoft Foundry and Azure AI | Azure for Students provides $100 for eligible verified students for up to 12 months without a card. Azure's regular trial offers eligible accounts $200 for 30 days with a card. | Microsoft documents using the regular trial for Foundry IQ and creating an Azure Foundry resource for its AI features. Verify credit eligibility, subscription quota, model, and region independently, especially for model deployment on the student subscription and third-party Marketplace models. [Azure for Students](https://azure.microsoft.com/en-us/free/students) · [Foundry IQ trial walkthrough](https://learn.microsoft.com/en-us/azure/search/search-try-for-free) |
-| Google Cloud Gemini Enterprise Agent Platform, express mode | Separate no-billing express-mode offer for eligible new Google Cloud users, up to 90 days with limited models and quotas. | Try the Gemini models listed for express mode. Teams that need dedicated Gemini Live models need a standard Google Cloud account. Test the exact route before building around it. [Express mode and model limits](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview) |
+**Top picks**
 
-**Check these changes before following older tutorials.**
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Azure for Students](https://azure.microsoft.com/en-us/free/students) | Eligible Azure AI services | Student offer | $100 for up to 12 months | No | Verify model and subscription eligibility |
+| [Amazon Bedrock](https://aws.amazon.com/bedrock/) | Text, embeddings, reranking, multimedia | One-time credit | $100 signup, up to $100 earned | Varies | Six months or credits exhausted |
+| [Gemini Enterprise Agent Platform Express](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview) | Selected hosted Gemini models | Limited trial | Up to 90 days | No | No dedicated Gemini Live models |
+| [Deepgram](https://deepgram.com/) | Speech recognition, synthesis, voice agents | One-time credit | $200 promotional credit | No | Telephony may cost extra |
+| [Replicate](https://replicate.com/collections/try-for-free) | Image, audio, video and other models | Limited trial | Selected model runs | No | Other models may require prepaid funds |
 
-- GitHub Models retired on 30 July 2026. Hugging Face Inference Providers' current pricing lists no included credit for free accounts. The Hugging Face Hub can still publish model files and route inference with purchased credits or an eligible paid plan. [GitHub Models status](https://docs.github.com/en/github-models) · [Hugging Face Inference Providers pricing](https://huggingface.co/docs/inference-providers/pricing)
-- Google's standard $300 Cloud Welcome credit cannot cover the Gemini Developer API. For accounts signing up or upgrading on or after 16 November 2026, the $300 credit also excludes the Gemini platform (formerly Vertex AI/Gemini Enterprise Agent Platform). Managed partner-model APIs are also excluded from the standard free trial. Express mode has its own terms. [Firebase AI Logic pricing](https://firebase.google.com/docs/ai-logic/pricing?api=dev) · [Google Cloud trial exclusions](https://docs.cloud.google.com/free/docs/free-cloud-features)
-- Mistral's current Free mode includes Vibe usage. API use requires pay-as-you-go or a qualifying plan, and the Education plan is a paid discount. OpenAI prepaid API billing starts at $5 and any existing grants apply first. Direct Anthropic API credits bundled with Claude plans require eligible paid plans. [Mistral subscription](https://docs.mistral.ai/admin/billing-usage/subscriptions) · [Mistral Education](https://help.mistral.ai/en/articles/698530-i-m-a-student-or-a-teacher-am-i-eligible-for-a-discount) · [OpenAI prepaid billing](https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing) · [Claude plan credits](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans)
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Cerebras Inference](https://www.cerebras.ai/inference) | Text, selected multimodal models | One-time credit | $5 for 30 days | Yes | Verified payment method |
+| [NVIDIA NIM API Catalog](https://build.nvidia.com/) | Hosted model APIs, downloadable runtimes | One-time credit | Developer trial credits | Check signup | Grant and model limits vary |
+| [AssemblyAI](https://www.assemblyai.com/) | Prerecorded and streaming speech-to-text | One-time credit | Up to $50 audio processing | No | Speech features only |
+| [Azure free account](https://azure.microsoft.com/en-us/free) | Foundry IQ, eligible Azure AI services | One-time credit | $200 for 30 days | Yes | Verify model, region and credit coverage |
+
+- **Cerebras, NVIDIA and Replicate.** The Cerebras trial ends when credits expire or run out. Check NVIDIA's grant and model license in your account. Exercise the exact Replicate API route before sharing it. Custom Cog deployments have separate pricing. [Cerebras trial](https://inference-docs.cerebras.ai/support/rate-limits) · [NVIDIA developer offer](https://developer.nvidia.com/blog/?p=86238) · [Replicate billing](https://replicate.com/docs/topics/billing/)
+- **Deepgram and AssemblyAI.** Verify language support with a short sample. Deepgram's telephony transport and app hosting are separate. [Deepgram pricing](https://deepgram.com/pricing) · [Deepgram voice example](https://developers.deepgram.com/docs/outbound-telephony-agent) · [AssemblyAI trial](https://support.assemblyai.com/articles/5370767329-can-i-sign-up-for-free)
+- **AWS and Azure.** Most new AWS signups can proceed without a card, with possible identity verification. Bedrock model access varies by region, and Marketplace permissions and charges can apply. For Azure, verify the specific model on the chosen subscription, particularly student and Marketplace offers. [AWS Free Tier](https://aws.amazon.com/free/free-tier-faqs/) · [Bedrock model access](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) · [Azure trial walkthrough](https://learn.microsoft.com/en-us/azure/search/search-try-for-free)
+- **Google Cloud.** Express mode has its own signup. The standard $300 Welcome credit excludes the Gemini Developer API and managed partner-model APIs. It also excludes the Gemini platform, formerly Vertex AI, for signups or upgrades from 16 November 2026. [Express mode](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview) · [Cloud trial exclusions](https://docs.cloud.google.com/free/docs/free-cloud-features) · [Developer API billing](https://firebase.google.com/docs/ai-logic/pricing?api=dev)
 
 ## Retrieval and agent tools
 
-- **RAG over a fixed corpus.** Precompute document embeddings with Sentence Transformers and ship an index that fits in your demo's memory or store it in a managed database. Cohere's evaluation key or Workers AI can cover small embedding and reranking experiments. [Sentence Transformers quickstart](https://www.sbert.net/docs/quickstart.html) · [Cohere evaluation limits](https://docs.cohere.com/v2/docs/rate-limits) · [Workers AI models](https://developers.cloudflare.com/workers-ai/models/)
-- **Managed document RAG.** Gemini File Search can handle indexing and retrieval and return grounding metadata. Check the chosen model and plan, including whether credits cover indexing and how retrieved tokens are billed. A self-hosted retriever or Cloudflare AI Search also works with a separate generation provider. [Gemini File Search](https://aistudio.google.com/docs/file-search) · [Gemini tool pricing](https://ai.google.dev/gemini-api/docs/pricing#pricing-for-tools)
-- **Live web research.** Tavily offers 1,000 API credits monthly without a card. Basic search uses one credit per request and advanced search uses two. AWS advertises 5,000 free monthly queries for its AgentCore Web Search tool in supported regions, with other agent costs accounted for separately. [Tavily credits and pricing](https://docs.tavily.com/documentation/api-credits) · [AWS Web Search allowance](https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-agentcore-free-web-search-queries/)
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Cloudflare AI Search](https://developers.cloudflare.com/ai-search/) | Managed retrieval, embeddings, reranking | Free plan | 1,000 semantic and 1,000 full-text queries/month | No | Generation uses separate model quota |
+| [Sentence Transformers](https://www.sbert.net/) | Local embeddings and reranking | Bring your own compute | Free software | N/A | Bring compatible weights and hardware |
+| [Tavily](https://www.tavily.com/) | Web search, extraction, crawling | Free plan | 1,000 API credits/month | No | Advanced search uses more credits |
+| [FAISS](https://github.com/facebookresearch/faiss) | Local vector indexing and search | Bring your own compute | Free software | N/A | Fits host memory and storage |
+| [Gemini File Search](https://aistudio.google.com/docs/file-search) | Managed indexing, RAG, grounding metadata | Included with base plan | Free with eligible Developer API models | Varies | Embedding and retrieved-token rates vary |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [AgentCore Web Search](https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-agentcore-free-web-search-queries/) | Managed agent web search | Metered free quota | 5,000 queries/month | Varies | Supported AWS regions |
+
+- **Managed document search.** Cloudflare AI Search billing started 1 December 2026. The free tier has ingestion and storage limits, and generation or optional query rewriting can consume the selected model service quota. With Gemini File Search, confirm indexing and retrieved-token pricing for the selected model and account. [Cloudflare limits](https://developers.cloudflare.com/ai-search/platform/limits-pricing/) · [Cloudflare billing date](https://developers.cloudflare.com/changelog/post/2026-11-02-billing-postponed-default-sync-interval/) · [Gemini tool pricing](https://ai.google.dev/gemini-api/docs/pricing#pricing-for-tools)
+- **Web tools.** Tavily basic search uses one credit and advanced search uses two. AgentCore runtime costs remain separate from the web search allowance. [Tavily credit usage](https://docs.tavily.com/documentation/api-credits) · [AgentCore pricing](https://aws.amazon.com/bedrock/agentcore/pricing/)
+
+Precompute embeddings for a small fixed corpus. Keep the index in memory or use one of the [vector stores](02-databases-and-storage.md). Reuse the embedding model for queries and show retrieved sources with each answer. [Sentence Transformers quickstart](https://www.sbert.net/docs/quickstart.html)
 
 ## Run your own model
 
-| Route | What is free | What judges need |
-| --- | --- | --- |
-| Browser with Transformers.js or WebLLM | Inference uses the judge's device, so a static-hosting free tier can be enough. | A compatible browser, enough memory, and time to download the model on the first visit. Test a lower-spec machine and show when the model is loading. Transformers.js supports text, embeddings, audio, and vision with task-appropriate weights. WebLLM requires WebGPU. [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) · [WebLLM](https://webllm.mlc.ai/docs/user/get_started.html) |
-| Local with Ollama or llama.cpp | Free software with your own CPU or GPU and a model whose license permits the intended use. | A pinned model, test input, expected output, and reproducible instructions. For a public demo from a team machine, put an authenticated app or scoped proxy in front of the local model service. [Ollama](https://docs.ollama.com/quickstart) · [llama.cpp](https://github.com/ggml-org/llama.cpp) |
-| Modal Starter | $30 monthly compute credits, with a payment method on file. Additional usage is billed. Graduate students, labs, and researchers can apply for a separate academic grant. | A deployed web endpoint or app backed by your model. Configure scale-to-zero and limits, and test the startup time with the model unloaded. [Pricing and academic program](https://modal.com/pricing) · [Billing](https://modal.com/docs/guide/billing) · [Web endpoints](https://modal.com/docs/guide/webhooks) |
-| Runpod Serverless or Pods | Pay-as-you-go unless the team has an applicable promotion or grant. | A separately hosted UI or documented endpoint. A serverless endpoint can scale down, while a running Pod or storage can still consume credits. Check grant availability before relying on it. [Serverless](https://www.runpod.io/product/serverless) · [Runpod GPU pricing](https://www.runpod.io/pricing) · [Example credit program](https://www.runpod.io/startup-program) |
-| Google Colab, Kaggle Notebooks, or DigitalOcean Paperspace Gradient | Free or limited accelerator sessions, dependent on account, usage, and availability. Paperspace's free machines are for private-workspace notebooks. | A reproducible notebook and saved sample output. Notebook sessions can end, and Colab limits web-service uses on its free managed runtimes. Save your model and artifacts separately. [Colab FAQ](https://research.google.com/colaboratory/faq.html) · [Kaggle GPU guidance](https://www.kaggle.com/page/GPU-tips-and-tricks) · [Paperspace free machines](https://docs.digitalocean.com/products/paperspace/machines/details/machine-types/) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) | Browser text, embeddings, audio, vision | Bring your own compute | Free library, visitor compute | N/A | Compatible weights and browser memory |
+| [Ollama](https://docs.ollama.com/quickstart) | Local model serving | Bring your own compute | Free local runtime | N/A | Bring hardware and model weights |
+| [Kaggle Notebooks](https://www.kaggle.com/docs/notebooks) | Reproducible accelerator notebooks | Free plan | Limited accelerator time | No | Session and account limits |
+| [WebLLM](https://webllm.mlc.ai/) | Browser LLM inference | Bring your own compute | Free library, visitor compute | N/A | WebGPU required |
+| [Modal](https://modal.com/) | GPU endpoints, batch jobs | Monthly credit | $30/month Starter compute | Yes | Overage billed |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [llama.cpp](https://github.com/ggml-org/llama.cpp) | Local quantized model inference | Bring your own compute | Free local runtime | N/A | Compatible weights and hardware |
+| [Google Colab](https://developers.google.com/colab) | GPU/TPU notebooks | Free plan | Limited, variable runtime | No | Session limits and web-service restrictions |
+| [Paperspace Gradient](https://docs.digitalocean.com/products/paperspace/notebooks/) | Accelerator notebooks | Free plan | Limited free machines | Check signup | Free machines in private workspaces |
+
+- **Browser and local runtimes.** Test first-load model download and memory on a judge-like machine. Pin weights and include sample inputs and expected outputs. If your team computer serves the demo, keep the model server behind an authenticated app or scoped proxy. [Transformers.js pipelines](https://huggingface.co/docs/transformers.js/en/pipelines) · [WebLLM setup](https://webllm.mlc.ai/docs/user/get_started.html)
+- **Modal.** Test scale-to-zero cold starts and check which storage and compute costs count against the monthly credit. [Modal pricing](https://modal.com/pricing) · [Modal billing](https://modal.com/docs/guide/billing) · [Modal web endpoints](https://modal.com/docs/guide/webhooks)
+- **Notebooks.** Save outputs and model artifacts separately. Session expiry and GPU availability vary. For a public standalone web app, use one of the [demo hosts](#public-demo-hosting-and-agent-runtimes). [Colab limits](https://research.google.com/colaboratory/faq.html) · [Kaggle GPU](https://www.kaggle.com/page/GPU-tips-and-tricks) · [Paperspace machine types](https://docs.digitalocean.com/products/paperspace/machines/details/machine-types/)
+
+## Choose a route
+
+- **Python chatbot, classifier, or document Q&A.** Use Streamlit with approved sample data and a prebuilt index or managed store. Share the public app and a sample task.
+- **JavaScript agent or RAG.** Use Workers for app logic, Workers AI for inference, and AI Search, Vectorize, or a prebuilt index for retrieval. If runs take minutes, use a durable workflow that returns a job ID and lets the UI poll or stream progress.
+- **No-code chatbot.** Use Dify Cloud for a small preview, or host Dify or n8n with a public UI or scoped workflow endpoint.
+- **Small custom model.** Use Transformers.js or WebLLM for a static browser demo. Use Ollama or llama.cpp for a reproducible local runner.
+- **Custom model that needs server GPUs.** Use eligible ZeroGPU for short Gradio calls, or use a GPU host with billing and a credit budget. Share the app or endpoint and the model artifact.
 
 ## Keep the judging flow usable
 
-- Freeze a small public or synthetic corpus and precompute its index. Keep data and indexes needed across restarts in durable storage or rebuild them from a pinned artifact. Show citations and document dates in the demo.
-- Bound each agent run by steps, elapsed time, and output tokens. Give guests a per-session allowance, handle quota errors with a retry message, and offer a saved example if capacity is exhausted.
-- Keep vendor keys and administrative endpoints behind the backend. For agents that normally change external systems, provide a read-only or sandbox workspace and a clear confirmation step for actions with side effects.
-- Try the exact judge URL from a signed-out browser after the app has gone idle. Test Macedonian inputs and verify that the citations, speech or file uploads, and expected results work. Include a short recorded or saved run alongside the live link where helpful.
+- Freeze a small public or synthetic corpus. Store the index durably or rebuild it from a pinned artifact. Show citations and document dates.
+- Bound each agent run by steps, time, and output tokens. Apply a guest allowance and offer a saved example when capacity runs out.
+- Keep vendor keys and administrative endpoints behind the backend. Give external integrations a sandbox or read-only workspace and require confirmation for actions with side effects.
+- Try the exact judge URL from a signed-out browser after the app has gone idle. Test Macedonian text and verify expected results, citations, uploads, and audio as applicable. Share a short saved run alongside the live link.
 
-See [reproducible demos](06-notebooks-and-reproducible-demos.md) and [what to hand judges](07-judge-access-and-submission.md).
+[Web and API hosting](01-web-apps-and-apis.md) · [Database and vector-store options](02-databases-and-storage.md) · [Publishing models](04-models.md) · [Reproducible demos](06-notebooks-and-reproducible-demos.md) · [Judge access and submission](07-judge-access-and-submission.md)
+
+## Paid alternatives
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face Gradio Spaces](https://huggingface.co/docs/hub/spaces-sdks-gradio) | Gradio on dedicated compute | Paid access | CPU Basic included on paid plan | Yes | New dedicated Space requires qualifying plan |
+| [Hugging Face Docker Spaces](https://huggingface.co/docs/hub/spaces-sdks-docker) | Containers, custom runtimes | Paid access | CPU Basic included on paid plan | Yes | New dedicated Space requires qualifying plan |
+| [LangSmith Deployment](https://docs.langchain.com/langsmith/deploy-overview) | Managed LangGraph agent API | Paid access | One Small Agent Server on Plus | Yes | Paid Plus required for included server |
+| [Hugging Face Inference Providers](https://huggingface.co/docs/inference-providers/index) | Model inference API router | Paid access | Included on eligible paid plans | Yes | Free accounts need purchased credits |
+| [Mistral API](https://docs.mistral.ai/admin/billing-usage) | Text, embeddings, agents | Paid access | Qualifying paid plans include usage | Yes | Free mode covers Vibe usage |
+| [OpenAI API](https://platform.openai.com/docs/overview) | Text, vision, audio, agents | Paid access | Account grants where available | Yes | Prepaid purchase starts at $5 |
+| [Anthropic Claude API](https://platform.claude.com/docs/en/home) | Text, vision, agents | Paid access | Credits on eligible paid Claude plans | Yes | Plan-specific credit coverage |
+
+Dedicated Hugging Face Spaces require personal PRO or an organization Team or Enterprise plan to create. The default disk is ephemeral. LangSmith deployment has separate model costs. [Spaces and hardware](https://huggingface.co/docs/hub/spaces-overview) · [LangSmith pricing](https://www.langchain.com/pricing)
+
+[Hugging Face billing](https://huggingface.co/docs/inference-providers/pricing) · [Mistral subscriptions](https://docs.mistral.ai/admin/billing-usage/subscriptions) · [Mistral Education discount](https://help.mistral.ai/en/articles/698530-i-m-a-student-or-a-teacher-am-i-eligible-for-a-discount) · [OpenAI prepaid billing](https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing) · [Claude plan credit terms](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-and-team-plans)

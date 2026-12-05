@@ -1,30 +1,55 @@
 # Publish a reproducible demo
 
-Provider documentation checked 4 December 2026. [Back to the guide](README.md)
+Provider documentation checked 4 December 2026. [Back to the guide](README.md) · [Tier and billing key](README.md#what-the-access-types-mean)
 
-Use a notebook, runnable repository, or downloadable app when judges need to reproduce an evaluation or test a solution on their own hardware. Pair it with a saved preview so they can inspect the result while an environment starts or dependencies install.
+[Notebook and dashboard providers](#notebooks-reports-and-dashboards) · [Releases and containers](#source-containers-and-downloadable-apps)
+
+Use a runnable notebook, repository, or app build to let judges repeat your demo. Add a saved preview for reviewers who lack the runtime, account, or device.
 
 ## Notebooks, reports and dashboards
 
-| Route | Funding and judge access | When to choose it |
-| --- | --- | --- |
-| **GitHub notebook or Jupyter nbviewer** | Free view of a public notebook. | Show code, charts and saved outputs. GitHub renders `.ipynb` as static HTML. Use nbviewer or a static export for content that is hard to render there, and provide a run link for interaction. [GitHub notebook rendering](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files) · [nbviewer](https://nbviewer.org/) |
-| **Google Colab** | Free runtime with variable quotas. A Google account is needed for the usual hosted execution path. | Share a notebook with a public view link and let judges run a copy. Install dependencies and fetch the approved data from the first cells. GPU and TPU availability and session duration vary. Keep saved outputs and use Colab within its permitted notebook use. [Colab FAQ](https://research.google.com/colaboratory/faq.html) |
-| **Kaggle Notebooks** | Free notebook compute for users within Kaggle limits. Judges can inspect a public notebook and use a Kaggle account to run their own copy. | Good for datasets or models already published on Kaggle. Pin the inputs and save a version with outputs. Check accelerator and Internet availability before the demo. [Kaggle Notebooks](https://www.kaggle.com/docs/notebooks) · [Notebook CLI](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md) |
-| **Binder** | Public community service with free, ephemeral sessions and no account to launch. | Use a public repo with pinned environment files for small, CPU-friendly notebooks or apps. First builds can take time, sessions can stop, and a running session is temporary. [Binder usage guidelines](https://mybinder.readthedocs.io/en/latest/about/user-guidelines.html) |
-| **JupyterLite or marimo WebAssembly** | Open-source runtime on a free static site. Judges run code in their browser. | Good for self-contained examples with compatible packages, small files and lightweight computation. Verify Python extensions, memory and loading on the devices judges will use. [JupyterLite](https://jupyterlite.readthedocs.io/en/stable/) · [marimo WebAssembly export](https://docs.marimo.io/guides/wasm/) |
-| **Deepnote** | Free plan has publishing limits. Configure link access for the specific project or data app and test it signed out. | Good for a polished notebook or interactive data app. Check the current plan limits and whether the particular interaction requires a judge account. [Deepnote Free](https://deepnote.com/pricing) · [Data-app publishing](https://deepnote.com/docs/data-apps) |
-| **Observable** | Free plan includes public notebooks. | Good for interactive JavaScript charts, lightweight data exploration, and browser-only notebooks. Check data attachment limits and make sure any external data loads for signed-out viewers. [Observable plans](https://observablehq.com/pricing) |
-| **Posit Connect Cloud** | Free plan for publishing supported content. Verify access settings and current quotas. | Good for Shiny, Streamlit, Dash, Jupyter and Quarto. For a new Shiny demo, use Connect Cloud as Posit moves publishing from shinyapps.io. [Connect Cloud](https://docs.posit.co/connect-cloud/) · [Free plan](https://connect.posit.cloud/plans) · [Migration guide](https://docs.posit.co/shinyapps.io/guide/migration/) |
-| **Static HTML or Quarto report** | Free static hosting or a downloadable HTML artifact. | Provide an executive summary, evaluation metrics, plots and saved examples that open without an account. Use public chart assets and embed resources when possible for offline judging. [Quarto publishing](https://quarto.org/docs/publishing/) · [Static hosts](01-web-apps-and-apis.md) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Google Colab](https://colab.research.google.com/) | Interactive Python, optional GPU and TPU | Free plan | Variable runtime quota | No | Google account for runs, sessions time out. [FAQ](https://research.google.com/colaboratory/faq.html) |
+| [Kaggle Notebooks](https://www.kaggle.com/code) | Interactive Python, datasets, models | Free plan | CPU and quota-limited accelerators | No | Kaggle account for runs. [Notebook docs](https://www.kaggle.com/docs/notebooks) |
+| [GitHub](https://github.com/) | Public `.ipynb` preview and source | Free plan | Public repositories | No | Static rendering only. [Notebook docs](https://docs.github.com/en/repositories/working-with-files/using-files/working-with-non-code-files) |
+| [Binder](https://mybinder.org/) | Runs notebooks from public repositories | Free plan | Temporary, account-free CPU sessions | N/A | Build wait and session expiry. [Limits](https://mybinder.readthedocs.io/en/latest/about/user-guidelines.html) |
+| [Posit Connect Cloud](https://connect.posit.cloud/) | Shiny, Streamlit, Dash, Jupyter, Quarto | Free plan | Limited hosted publishing | Check signup | Check app quotas. [Plans](https://connect.posit.cloud/plans) · [Shiny migration](https://docs.posit.co/shinyapps.io/guide/migration/) |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Jupyter nbviewer](https://nbviewer.org/) | Public notebook rendering | Free plan | Viewer for published notebooks | N/A | Preview only, requires a reachable notebook URL |
+| [JupyterLite](https://jupyterlite.readthedocs.io/en/stable/) | Jupyter notebooks in the browser | Bring your own compute | Judge-device compute | N/A | Package compatibility, memory, static host needed |
+| [marimo](https://marimo.io/) | Interactive Python notebooks in the browser | Bring your own compute | Judge-device compute with WASM export | N/A | Compatible packages only. [WASM docs](https://docs.marimo.io/guides/wasm/) |
+| [Deepnote](https://deepnote.com/) | Notebooks and interactive data apps | Free plan | Limited publishing | Check signup | Configure link access. [Plans](https://deepnote.com/pricing) · [Publishing](https://deepnote.com/docs/data-apps) |
+| [Observable](https://observablehq.com/) | JavaScript notebooks and charts | Free plan | Public notebooks | No | Attachment limits and signed-out data access. [Plans](https://observablehq.com/pricing) |
+| [Quarto](https://quarto.org/) | Static HTML reports and dashboards | Bring your own compute | Local export | N/A | Serve on a static host or share HTML. [Publishing](https://quarto.org/docs/publishing/) |
+
+Pin the notebook’s inputs and save outputs. Test a fresh run with the selected runtime, especially if you need Internet access or an accelerator. For JupyterLite, marimo or Quarto, see [static hosting providers](01-web-apps-and-apis.md#static-frontends).
 
 ## Source, containers and downloadable apps
 
-| What to publish | How judges can run it |
-| --- | --- |
-| **Public GitHub or GitLab repo, tagged release** | Give the release tag, supported platform, a dependency lockfile and verified startup commands. Use a release asset for binaries or a small fixture. [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [GitLab Releases](https://docs.gitlab.com/user/project/releases/) |
-| **Docker Compose project and optional public images** | Use `docker compose up --build` from the tagged source when appropriate. Include the port to open and the data setup. GitHub Container Registry supports anonymous pulls for public images. Share a version tag or digest and state when Docker or a GPU is required. [Docker Compose](https://docs.docker.com/compose/gettingstarted/) · [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) · [Docker Hub pull limits](https://docs.docker.com/docker-hub/usage/pulls/) |
-| **GitHub Codespaces with a dev container** | Give judges a repo with `.devcontainer` and startup instructions. Each eligible GitHub Free personal account includes 120 core-hours and 15 GB-month of storage. A public forwarded port can support a live walkthrough while the workspace runs and its organization allows it. Use a regular hosted URL for unattended review. [Included usage](https://docs.github.com/en/billing/reference/product-usage-included) · [Port visibility](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace) · [Idle timeout](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces) |
-| **Installable Android, desktop or CLI build** | Attach a signed Android APK or OS-specific binaries to a release with brief install and run instructions. Expo EAS has a free build quota and supports Android APK preview links. Provide a browser demo or video if judges lack a compatible device or installation permissions. [Expo pricing](https://expo.dev/pricing) · [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/) · [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | Tagged source, APKs, desktop and CLI binaries | Free plan | Assets under 2 GiB each | No | Judge installs the published build |
+| [Docker Compose](https://docs.docker.com/compose/) | Local multi-container app | Bring your own compute | Your compute | N/A | Judge needs Docker and suitable hardware |
+| [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry) | Versioned container image downloads | Free plan | Public images and anonymous pulls | No | Registry only. Judge runs the image |
+| [GitHub Codespaces](https://github.com/features/codespaces) | Browser dev environment and preview port | Metered free quota | 120 core-hours and 15 GB-month per month | No | [Stops on idle](https://docs.github.com/en/codespaces/setting-your-user-preferences/setting-your-timeout-period-for-github-codespaces). Payment needed beyond [quota](https://docs.github.com/en/billing/reference/product-usage-included) |
+| [Expo EAS](https://expo.dev/services) | Android APK builds and preview links | Free plan | Limited build quota | No | Compatible device and install access. [Plans](https://expo.dev/pricing) · [Distribution](https://docs.expo.dev/build/internal-distribution/) |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [GitLab Releases](https://docs.gitlab.com/user/project/releases/) | Tagged source and linked binaries | Free plan | Public project releases | No | Verify [release asset](https://docs.gitlab.com/user/project/releases/release_fields/) access |
+| [Docker Hub](https://hub.docker.com/) | Public container image downloads | Free plan | Public images under pull limits | No | 100 anonymous pulls per six hours per IP or subnet. [Limits](https://docs.docker.com/docker-hub/usage/pulls/) |
+
+For Compose, give a version or digest, the startup command, the URL and the seed-data steps. Use a public Codespaces port for a live walkthrough while the workspace runs and organization policy allows it. [Port visibility](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace)
 
 Include sample inputs, stable expected results, hardware requirements and a short explanation of the parts that require external services. Use a permitted local fixture when a normal run depends on a token or restricted data. Run the published instructions on a clean machine or environment before handing them to judges. [Judge handoff](07-judge-access-and-submission.md)

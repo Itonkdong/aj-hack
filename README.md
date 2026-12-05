@@ -1,45 +1,81 @@
 # АЈ ХАК · VEZILKA deployment and publishing guide
 
-Choose what judges should open first, then choose where each part of your project will run or be published. A team can submit a live app alongside a versioned model, dataset, or notebook. Start with the simplest route that lets a judge try a representative scenario.
+Compare external providers by what they run or publish. The **Access type** column tells you how you pay. **Included usage or credit** tells you how much you get and for how long. Each provider name opens its official product page.
 
-**Event** · 12–13 December 2026, Skopje. The organizer lists indicative access to VEZILKA models, data and GPU infrastructure and says final resource terms will be announced on Discord. Check the event Discord for submission and review instructions and for permission to redistribute any event-provided assets. [Official VEZILKA event page](https://vezilka.ai/hackathon/)
+Start with **Top picks** in each category. These shortlists favor easy setup, useful free allowances, and coverage of common hackathon projects. Check **More options** for a specific runtime or requirement.
 
-**Research** · Provider documentation checked 4 December 2026. The guides cover common and specialist options with a recurring free allowance, a trial or credit route, or software that runs on equipment you already have. Availability can depend on country, verification, account age, and product. Confirm the exact plan and service in your team's account before relying on it.
+[Tier and billing key](#what-the-access-types-mean) · [Provider tables by category](#find-providers-by-category)
 
-## Find the guide for your output
+## Find providers by category
 
-| We built | Start here | Give judges |
+| Category | Provider tables |
+| --- | --- |
+| **Frontend and full-stack** | [Static sites](01-web-apps-and-apis.md#static-frontends) · [SSR and serverless](01-web-apps-and-apis.md#ssr-serverless-apis-and-managed-backends) |
+| **Backend and jobs** | [Servers and containers](01-web-apps-and-apis.md#conventional-backends-and-containers) · [Background jobs and WebSockets](01-web-apps-and-apis.md#jobs-scheduled-workloads-and-websockets) |
+| **VMs, student credits and live links** | [Cloud and credit offers](01-web-apps-and-apis.md#cloud-accounts-and-student-credits) · [Live-demo tunnels](01-web-apps-and-apis.md#live-demo-links-from-a-machine-you-control) |
+| **Database and cache** | [SQL](02-databases-and-storage.md#sql-and-relational-databases) · [NoSQL, key-value and analytics](02-databases-and-storage.md#document-key-value-and-analytics-stores) |
+| **File storage** | [Objects, uploads and media](02-databases-and-storage.md#object-storage-uploads-and-media) |
+| **Vector search** | [Managed, embedded and self-hosted vector stores](02-databases-and-storage.md#vector-search-and-rag-indexes) |
+| **AI agents and RAG** | [Demo hosts and agent runtimes](03-ai-agents-and-rag.md#public-demo-hosting-and-agent-runtimes) · [Retrieval and tools](03-ai-agents-and-rag.md#retrieval-and-agent-tools) |
+| **AI inference** | [Model APIs](03-ai-agents-and-rag.md#hosted-inference-apis) · [Own-model hosting and GPU](03-ai-agents-and-rag.md#run-your-own-model) |
+| **Model releases and demos** | [Weight registries](04-models.md#publish-downloadable-weights) · [Inference demos](04-models.md#let-judges-run-inference) · [Browser and local runners](04-models.md#browser-and-local-runtimes) |
+| **Datasets** | [ML hubs](05-datasets.md#ml-dataset-hubs) · [Research archives](05-datasets.md#research-data-archives) · [Downloads](05-datasets.md#file-downloads-and-simple-previews) · [SQL and APIs](05-datasets.md#query-and-api-access) |
+| **Notebooks and downloadable apps** | [Notebooks and dashboards](06-notebooks-and-reproducible-demos.md#notebooks-reports-and-dashboards) · [Releases, containers and app builds](06-notebooks-and-reproducible-demos.md#source-containers-and-downloadable-apps) |
+
+Once the links are ready, use the [judge access checklist and submission template](07-judge-access-and-submission.md).
+
+## What the access types mean
+
+### Free plans, trials and credits
+
+| Access type | What you get | What to check |
 | --- | --- | --- |
-| Static website, full-stack app, backend API, or background worker | [Web apps and APIs](01-web-apps-and-apis.md) | Public HTTPS URL, one test scenario, and source release |
-| Project that needs SQL, NoSQL, cache, file storage, or vector search | [Databases and storage](02-databases-and-storage.md) | App or read-only preview, with seed data where useful |
-| Chatbot, agent, document Q&A, RAG, or inference UI | [AI agents and RAG](03-ai-agents-and-rag.md) | Demo URL, sample prompt or file, and expected result |
-| Trained, fine-tuned, quantized, or packaged model | [Models](04-models.md) | Model card, exact release, and a way to run inference |
-| Dataset, annotations, benchmark, or corpus | [Datasets](05-datasets.md) | Dataset card, preview, and versioned download |
-| Notebook, research dashboard, desktop or mobile build, or local demo | [Reproducible demos](06-notebooks-and-reproducible-demos.md) | Saved outputs, runnable link, or installable release |
+| **Free plan** | Access at $0 within the plan’s limits. | Usage can stop at a cap. Idle apps may sleep or be removed. |
+| **Metered free quota** | A service bills by usage and includes a free amount. | Overages or related services can cost money when billing is enabled. |
+| **Limited trial** | Temporary access for a set time or a fixed amount of testing. | The offer ends at its expiry or usage limit. Check what happens to your app or data. |
+| **One-time credit** | A single balance that offsets eligible charges, usually for new accounts. | It ends when spent or expired, whichever comes first. Check whether service pauses or billing continues. |
+| **Monthly credit** | A balance that renews each month and offsets eligible charges. | Check whether service pauses or billing starts when the balance runs out. |
+| **Student offer** | A free plan or credit available through an education program. | Check academic verification, eligible services, and how long the benefit lasts. |
 
-Finish with the [judge access checklist and submission template](07-judge-access-and-submission.md).
+For example, **Cloudflare R2** has a metered free quota, **Render Postgres** has a 30-day trial, and **Modal** has a monthly compute credit with billable overages. [Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/) · [Render free services](https://render.com/docs/free) · [Modal billing](https://modal.com/docs/guide/billing)
+
+### Other access types
+
+| Access type | What it means |
+| --- | --- |
+| **Included with base plan** | A feature uses the underlying plan’s limits and pricing. For example, pgvector uses the database’s storage and compute. |
+| **Bring your own compute** | You run the software on a laptop, in a browser, or on a host you choose. Hosting can cost extra. |
+| **Paid access** | The usual route requires paid usage or a paid subscription. See the [paid alternatives](#paid-alternatives). |
+| **Check terms** | The allowance depends on the account, model, or provider. Confirm it for your use case. |
+
+### Card needed
+
+| Label | What it means |
+| --- | --- |
+| **No** | You can access the listed offer without a payment card. |
+| **Yes** | A card is required for billing setup or verification. |
+| **Varies** | The requirement depends on your plan or signup path. |
+| **Check signup** | The provider’s documentation leaves the requirement unclear. |
+| **N/A** | The tool uses no billing account. |
+
+Use **Main limit** to check what happens when capacity runs out. Values such as **300 Netlify credits/month** are service-specific usage units. A **$200 signup credit** is a balance that pays eligible charges. [Netlify credit-based plans](https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) · [Azure free account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account)
 
 ## Example stacks teams can start with
 
-| If you need | Combine | Check before committing |
+| Project | Providers | Main check |
 | --- | --- | --- |
-| **Static frontend** | Cloudflare Pages for an HTML or React build. GitHub Pages is another route for suitable static projects. | Deploy the built files and open the published URL signed out. [Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/) · [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages) |
-| **Web app with login and document data** | Firebase Hosting, Firebase Authentication with a supported no-cost method, and Cloud Firestore under Spark. | Scope data access with Firestore Security Rules. If you need App Hosting, Cloud Functions or Cloud Storage for Firebase, check the Blaze billing requirements before adding them. [Firebase pricing](https://firebase.google.com/pricing) · [Firestore rules](https://firebase.google.com/docs/firestore/security/get-started) |
-| **Frontend, Python API and PostgreSQL** | Cloudflare Pages, a Render free web service, and Neon Free PostgreSQL. | Test Render’s cold start and keep persistent data in Neon. Render's free PostgreSQL expires after 30 days if you choose it instead. [Render free services](https://render.com/docs/free) · [Neon plans](https://neon.com/pricing) |
-| **Next.js with server-rendered pages and SQL** | Vercel Hobby for an eligible personal, non-commercial project, with Supabase for Postgres and optional Auth. | Check Hobby eligibility and test the SSR route. Use scoped data access if the browser connects to Supabase directly. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Supabase pricing](https://supabase.com/pricing) · [Row-level security](https://supabase.com/docs/guides/database/postgres/row-level-security) |
-| **UI, API, database and jobs on one platform** | Northflank Sandbox for a small container stack, database and jobs. | The free Sandbox lists two services, one database and two jobs running on Northflank Cloud. Check the resource sizes before deploying. [Northflank Sandbox](https://northflank.com/pricing) |
-| **Python RAG on a small corpus** | Streamlit Community Cloud, an approved sample corpus with a prebuilt local vector index, and a permitted inference provider. Add managed vector search if the corpus needs updates. | Test hibernation, API quotas, and the model’s terms. Include Macedonian sample questions and test the document citations. [AI and RAG options](03-ai-agents-and-rag.md) · [Vector stores](02-databases-and-storage.md#vector-search-and-rag-indexes) |
-| **JavaScript RAG with a managed vector store** | Cloudflare Workers with static assets, Workers AI for supported embedding and generation models, and Vectorize for retrieval. | Check all three services’ quotas and model eligibility. Keep a small, approved set of documents and precompute embeddings when practical. [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) · [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [Vectorize pricing](https://developers.cloudflare.com/vectorize/platform/pricing/) |
-| **Custom model or dataset** | Hugging Face model or dataset repo, plus a public demo, notebook, or saved evaluation. Use Zenodo if a DOI and archival record matter. | Publish a pinned version and provide a small sample reviewers can run or browse. [Hugging Face Hub](https://huggingface.co/docs/hub/index) · [Zenodo publishing](https://help.zenodo.org/docs/get-started/quickstart/) |
+| **Static frontend** | [Cloudflare Pages](https://pages.cloudflare.com/) or [GitHub Pages](https://pages.github.com/) | Check assets and deep links |
+| **App with login and document data** | [Firebase Hosting](https://firebase.google.com/products/hosting), [Authentication](https://firebase.google.com/products/auth), [Firestore](https://firebase.google.com/products/firestore) | Use scoped [Firestore rules](https://firebase.google.com/docs/firestore/security/get-started) |
+| **Frontend, Python API and Postgres** | [Cloudflare Pages](https://pages.cloudflare.com/), [Render](https://render.com/), [Neon](https://neon.com/) | Test Render after [idle sleep](https://render.com/docs/free) |
+| **Next.js SSR and SQL** | [Vercel Hobby](https://vercel.com/docs/plans/hobby), [Supabase](https://supabase.com/) | Personal, non-commercial use. Scope [database access](https://supabase.com/docs/guides/database/postgres/row-level-security) |
+| **Containers, database and jobs** | [Northflank Sandbox](https://northflank.com/pricing) | Free tier covers two services, two jobs, one database |
+| **Python RAG** | [Streamlit Community Cloud](https://streamlit.io/cloud), local index, [inference API](03-ai-agents-and-rag.md#hosted-inference-apis) | Test cold start, quotas and citations |
+| **JavaScript RAG** | [Workers](https://workers.cloudflare.com/), [Workers AI](https://developers.cloudflare.com/workers-ai/), [Vectorize](https://developers.cloudflare.com/vectorize/) | Check separate allowances for API, model and vectors |
+| **Model or dataset release** | [Hugging Face Hub](https://huggingface.co/docs/hub/index) or [Zenodo](https://zenodo.org/) | Pin the version and include a runnable sample |
 
-## Pick a funding route
+Provider documentation checked 4 December 2026. Confirm signup, eligibility, quotas, and any billing in your team’s account before committing to a stack.
 
-| Route | What to check |
-| --- | --- |
-| **Recurring free allowance without a card** | Start here when the project fits. Verify signup requirements, quota resets, inactivity handling and what a judge sees after the quota is exhausted. |
-| **Free allowance with billing enabled** | Check for automatic overage or separate charges for storage, downloads, builds, and API calls. Use hard usage caps when the provider has them. |
-| **New-account trial or credit** | Verify expiry, included services and regions, whether a payment method is required, and account behavior when credits run out. AWS, Google Cloud, and Azure options are listed in [web and API hosting](01-web-apps-and-apis.md), with service-specific restrictions in the relevant guides. |
-| **Student-only or event access** | Azure for Students offers eligible verified students $100 over 12 months without a card. The GitHub Student Developer Pack has its own education verification and partner conditions. Use an offer only after approval and check that it covers your service. [Azure for Students](https://azure.microsoft.com/en-us/free/students) · [GitHub Education eligibility](https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student) · [Current Pack offers](https://education.github.com/pack) |
-| **Team hardware or a judge’s device** | Run locally, publish a browser-based demo, or use a temporary tunnel for a staffed session. Include a reproducible release or saved result so review can continue after the session. [Reproducible demos](06-notebooks-and-reproducible-demos.md) |
+## Paid alternatives
 
-If a provider leaves card requirements or local signup eligibility unclear, confirm them before building on it. A free CPU web host, a public Hugging Face model repository, and a hosted inference API each have their own limits. Budget for the whole path a judge uses.
+- [AI hosting, agent runtimes, and inference APIs](03-ai-agents-and-rag.md#paid-alternatives)
+- [Managed model endpoints](04-models.md#paid-alternatives)

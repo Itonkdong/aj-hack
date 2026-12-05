@@ -1,37 +1,76 @@
 # Publish a dataset
 
-Provider documentation checked 4 December 2026. [Back to the guide](README.md)
+Provider documentation checked 4 December 2026. [Back to the guide](README.md) · [Tier and billing key](README.md#what-the-access-types-mean)
 
-Give judges a landing page that explains the dataset and a versioned file they can download. If they need to explore it, add a viewer or notebook. Turn on public access only for material cleared for redistribution. For a restricted corpus, prepare a permitted sample or synthetic version, and describe how authorized reviewers can obtain the full data.
+[ML hubs](#ml-dataset-hubs) · [Research archives](#research-data-archives) · [File downloads](#file-downloads-and-simple-previews) · [SQL and APIs](#query-and-api-access) · [Dataset checklist](#what-to-put-on-the-dataset-page)
 
-## Find the right publishing route
+Give judges a landing page, a preview, and a versioned download. For restricted data, publish a permitted sample or synthetic version and explain how authorized reviewers can get access.
 
-| Where | Funding | What judges can do and where it fits |
-| --- | --- | --- |
-| **Hugging Face Datasets** | Free public dataset repository. Public storage is best-effort. | Browse examples using Data Studio for supported formats, download files, stream supported datasets or query the Dataset Viewer API. Good default for ML-ready CSV, JSONL, Parquet, text, images and audio. Keep a small, working split if the full dataset is large. [Upload guide](https://huggingface.co/docs/hub/datasets-adding) · [Data Studio](https://huggingface.co/docs/hub/data-studio) · [Viewer API](https://huggingface.co/docs/dataset-viewer/index) · [Storage limits](https://huggingface.co/docs/hub/storage-limits) |
-| **Kaggle Datasets** | Public publishing through a Kaggle account. The CLI uses Kaggle credentials. | Browse a dataset page, use published versions from a Kaggle Notebook, and download with a supported flow. Good for tabular datasets and reusable competition-style splits. Test whether the judge’s download path prompts for sign-in and link a mirror if needed. [Dataset publishing and CLI](https://github.com/Kaggle/kaggle-cli/blob/main/docs/datasets.md) |
-| **Roboflow Universe** | Roboflow’s $0 plan allows optional publishing to Universe. | Browse labeled computer-vision datasets and download supported, versioned exports such as COCO and YOLO. Test export access with the account situation judges will have. Publishing the dataset makes its examples available publicly. [Pricing](https://roboflow.com/pricing) · [Dataset export walkthrough](https://roboflow.com/blog/getting-started-with-roboflow) |
-| **OpenML** | Community publishing with an account and an API key. | Discover and reuse structured ML data and benchmarks from a dataset ID. Useful when the target column, feature metadata and repeated evaluations matter. Follow its supported formats and published-data workflow. [Create a dataset](https://docs.openml.org/data/) · [Data concepts](https://docs.openml.org/concepts/data/) |
-| **GitHub or GitLab** | Free public repository and release features. LFS and registries have separate quotas. | Browse small data files alongside code, or download a versioned release. GitHub supports release assets under 2 GiB each. Use explicit CSV or Parquet downloads for data that would be awkward to retrieve through Git LFS. [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [GitHub LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs) · [GitLab Releases](https://docs.gitlab.com/user/project/releases/) |
-| **Zenodo** | Free research deposit. Standard limit is 50 GB and 100 files per record. | Get an archive landing page and DOI. Use versioned releases when reproducibility and citation matter. Request a quota increase ahead of time if required. [Getting started](https://help.zenodo.org/docs/get-started/quickstart/) · [File limits](https://help.zenodo.org/docs/deposit/manage-files/) · [Quota requests](https://help.zenodo.org/docs/deposit/manage-quota/) |
-| **Figshare** | Free personal repository with a documented 20 GB quota and 20 GB individual file limit. | Get a citable page for scholarly outputs and data. Check institutional allowances if you have a university account. [Free account limits](https://info.figshare.com/user-guide/account-limits/) |
-| **Harvard Dataverse** | General-purpose research data repository with free deposit subject to policies. | Get persistent identifiers and dataset metadata, with per-file access settings. Consult large-data support in advance for a large deposit. An institutional Dataverse or university repository may also be available to your team. [Getting started](https://support.dataverse.harvard.edu/getting-started) · [Repository policies](https://support.dataverse.harvard.edu/policies) · [Large-data support](https://support.dataverse.harvard.edu/large-data-support) |
-| **Open Science Framework (OSF)** | Free OSF Storage allowance of 50 GB on public projects and 5 GB on private projects. | Share a research project that includes files, methods, and results. Choose exactly which components and files will be public. [Project storage](https://help.osf.io/article/353-welcome-to-projects) |
-| **Mendeley Data** | Free research-data deposit subject to review. The documented maximum is 10 GB per dataset. | Good for research data you can submit in advance. A DOI activates after acceptance. Use a second route for time-sensitive judging if review is pending. [Repository overview](https://data.mendeley.com/about) · [Deposit FAQ](https://data.mendeley.com/faq) |
-| **Static website with downloads** | Free static plan, within host file and traffic limits. | Browse a custom landing page with CSV or JSON downloads and a small browser preview. Use [static hosting](01-web-apps-and-apis.md) and keep the original version in a repository. |
-| **Google Drive or Google Sheets** | Free Google account storage allowance, shared across Google services. School admins may restrict public sharing. | Share a download link or publish a read-only view of a small table. Set the correct access explicitly and test in a signed-out session. For a snapshot, also provide a versioned CSV or Parquet file. [Drive sharing](https://support.google.com/drive/answer/7166529?hl=en) · [Publish a Sheet](https://support.google.com/docs/answer/183965?hl=en) · [Storage allowance](https://support.google.com/googleone/answer/9004014?hl=en) |
-| **Object storage or a download CDN** | Free allowance or credits, depending on provider and region. A payment method may be required. | Publish versioned exports or shards and a small preview. For large downloads, estimate egress and requests. Test direct links in a signed-out browser. Use [object storage options](02-databases-and-storage.md#object-storage-uploads-and-media). |
-| **Read-only API or SQL exploration** | A free or credit-backed backend or query engine, within its limits. | For an API, give a bounded read endpoint and a downloaded snapshot. Hugging Face Dataset Viewer already exposes API endpoints for compatible data. BigQuery Sandbox is free without billing for eligible exploratory use, and its tables expire after 60 days. Provide a regular download as well if judges would need Google Cloud access to query it. [Dataset Viewer API](https://huggingface.co/docs/dataset-viewer/index) · [BigQuery Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) |
+## ML dataset hubs
 
-For unusually large public-interest data, AWS’s Open Data Sponsorship Program accepts applications and may cover storage and egress for selected datasets. Use a route you already control for this hackathon’s deadline. [AWS sponsorship program](https://aws.amazon.com/opendata/open-data-sponsorship-program/)
+**Top picks**
 
-Older lists may mention data.world’s free Open Data Community, which closed in July 2026. [data.world announcement](https://auth.data.world/community/goodbye)
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face Datasets](https://huggingface.co/datasets) | ML files, previews, streaming, versions | Free plan | Best-effort public storage | No | Viewer requires supported formats. [Viewer](https://huggingface.co/docs/hub/data-studio) · [Storage](https://huggingface.co/docs/hub/storage-limits) |
+| [Kaggle Datasets](https://www.kaggle.com/datasets) | Public versions, previews, Kaggle integration | Free plan | Public dataset publishing | Check signup | Test judge download and sign-in. [Docs](https://github.com/Kaggle/kaggle-cli/blob/main/docs/datasets.md) |
+| [Roboflow Universe](https://universe.roboflow.com/) | Labeled images, COCO and YOLO exports | Free plan | Optional public publishing | Check signup | Computer vision focus. Check export access. [Plans](https://roboflow.com/pricing) |
+| [OpenML](https://openml.org/) | Structured datasets, task IDs, benchmarks | Free plan | Public dataset publishing | No | Upload requires account and API key. [Formats](https://docs.openml.org/data/) |
+| [DagsHub](https://dagshub.com/) | Data versions with Git and DVC | Free plan | Public projects, account storage quota | Check signup | Confirm quota and anonymous downloads. [Plans](https://dagshub.com/pricing) · [DVC](https://dagshub.com/docs/integration_guide/dvc/) |
+
+Use [Hugging Face’s upload guide](https://huggingface.co/docs/hub/datasets-adding) for supported formats such as CSV, JSONL, Parquet, image or audio files. Keep a small split that loads quickly.
+
+## Research data archives
+
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Zenodo](https://zenodo.org/) | Research archive, versions, DOI | Free plan | 50 GB and 100 files per record | No | Larger deposits require approval. [Limits](https://help.zenodo.org/docs/deposit/manage-files/) · [Quota requests](https://help.zenodo.org/docs/deposit/manage-quota/) |
+| [Figshare](https://figshare.com/) | Scholarly files, dataset landing pages, DOI | Free plan | 20 GB account and individual file limits | No | Larger deposits use institutional or paid options. [Limits](https://info.figshare.com/user-guide/account-limits/) |
+| [Harvard Dataverse](https://dataverse.harvard.edu/) | Research data, metadata, file access, DOI | Free plan | General-purpose research deposit | No | Large deposits may need coordination. [Policies](https://support.dataverse.harvard.edu/policies) · [Large files](https://support.dataverse.harvard.edu/large-data-support) |
+| [Open Science Framework](https://www.cos.io/product-osf) | Public research project, files, methods | Free plan | 50 GB public or 5 GB private | No | 5 GB per file on standard projects. [Limits](https://help.osf.io/article/353-welcome-to-projects) |
+| [Mendeley Data](https://data.mendeley.com/about) | Research datasets, versions, DOI | Free plan | Up to 10 GB per dataset | No | Deposit review precedes public DOI. [FAQ](https://data.mendeley.com/faq) |
+
+## File downloads and simple previews
+
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Google Drive](https://workspace.google.com/products/drive/) | File previews and download links | Free plan | 15 GB shared across Google services | No | School sharing policies can block guests. [Sharing](https://support.google.com/drive/answer/7166529?hl=en) · [Storage](https://support.google.com/googleone/answer/9004014?hl=en) |
+| [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | Versioned CSV, Parquet or ZIP downloads | Free plan | Assets under 2 GiB each | No | [Git LFS](https://docs.github.com/en/billing/concepts/product-billing/git-lfs) has separate quotas |
+| [Google Sheets](https://workspace.google.com/products/sheets/) | Read-only browser table or export | Free plan | Personal Google account | No | Small tables. Publish a fixed snapshot separately. [Publishing](https://support.google.com/docs/answer/183965?hl=en) |
+| [Backblaze B2](https://www.backblaze.com/docs/cloud-storage-about-backblaze-b2-cloud-storage) | S3-compatible dataset downloads | Metered free quota | First 10 GB of storage | No | Free egress tied to stored volume. [Pricing](https://www.backblaze.com/cloud-storage/pricing) |
+| [Cloudflare R2](https://developers.cloudflare.com/r2/) | Large files and versioned download URLs | Metered free quota | 10 GB-month, request quotas | Yes | Public development URL rate-limited. [Pricing](https://developers.cloudflare.com/r2/pricing/) · [Public access](https://developers.cloudflare.com/r2/buckets/public-buckets/) |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [GitLab Releases](https://docs.gitlab.com/user/project/releases/) | Tagged data files linked beside source | Free plan | Public project releases | No | Files need [public asset links](https://docs.gitlab.com/user/project/releases/release_fields/) |
+| [Dropbox Basic](https://www.dropbox.com/en/basic) | Link-based previews and downloads | Free plan | 2 GB of storage | No | File sharing focus. Keep version metadata separately |
+| [Microsoft OneDrive](https://www.microsoft.com/en-us/microsoft-365/onedrive/online-cloud-storage) | Link-based previews and downloads | Free plan | 5 GB shared with Microsoft services | No | Organization policies can block anonymous sharing. [Storage](https://support.microsoft.com/en-us/onedrive/microsoft-storage-faqs) |
+| [Cloudflare Pages](https://pages.cloudflare.com/) | Custom dataset page and small files | Free plan | Static hosting | No | 25 MiB per file. [Limits](https://developers.cloudflare.com/pages/platform/limits/) |
+
+For large shards compare [more object storage providers](02-databases-and-storage.md#object-storage-uploads-and-media) and estimate download traffic. For a custom preview site compare [static hosts](01-web-apps-and-apis.md#static-frontends).
+
+## Query and API access
+
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face Dataset Viewer](https://huggingface.co/docs/dataset-viewer/index) | Read API, rows, splits, Parquet exports | Free plan | Compatible public Hub datasets | No | Dataset format and API limits |
+| [DuckDB-Wasm](https://duckdb.org/docs/stable/clients/wasm/overview) | Browser SQL over supported data files | Bring your own compute | Judge-device compute | N/A | Browser memory and cross-origin file access |
+| [Datasette](https://datasette.io/) | SQLite browser, SQL and JSON API | Bring your own compute | Software, host separately | N/A | Supply a host and bounded read access |
+| [Google BigQuery Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) | SQL exploration and sample tables | Free plan | 10 GB storage, 1 TB query processing/month | No | Tables expire after 60 days. Judge needs Google Cloud access |
 
 ## What to put on the dataset page
 
 1. State what a row or file represents, the data source, collection dates, languages, row or file counts, and how the splits were made. List field types, labels, units, missing values, and known gaps. Use UTF-8 for Macedonian Cyrillic text.
 2. Include provenance, redistribution permissions, the dataset license, the exact version, and a citation. Document transformations and link code for cleaning or anonymizing data when it can be released. Use a dataset card to make this information visible beside the files. [Dataset card guide](https://huggingface.co/docs/hub/datasets-cards)
 3. Include an immediately usable sample, one loading command or notebook, and the expected first output. For large files, specify total size, format, shard layout, and checksums when useful.
-4. Check the exported files and their metadata for identifying details. For donated corpora, institutional records, or event-provided data, follow the written redistribution terms and publish only the material they allow. A gated Hub dataset requires a judge account and an access request, so verify that path and provide a permitted preview. [Event resources](https://vezilka.ai/hackathon/) · [Gated datasets](https://huggingface.co/docs/hub/datasets-gated)
+4. Check the exported files and metadata for identifying details. Follow the dataset’s redistribution terms. A gated Hub dataset requires a judge account and an access request, so verify that path and provide a permitted preview. [Gated datasets](https://huggingface.co/docs/hub/datasets-gated)
 
 Use [the judge handoff template](07-judge-access-and-submission.md) to share a download, a preview, and any access instructions together.

@@ -1,139 +1,212 @@
 # Databases, file storage, and vector search
 
-Provider documentation checked **4 December 2026**. Use this guide to choose storage for a running app or RAG demo. For data that judges should browse or download on its own, see [Datasets](05-datasets.md).
+[Guide home](README.md) · [Tier and billing key](README.md#what-the-access-types-mean) · [SQL](#sql-and-relational-databases) · [Document and key-value](#document-key-value-and-analytics-stores) · [Files and media](#object-storage-uploads-and-media) · [Vector search](#vector-search-and-rag-indexes) · [Funding](#credits-and-review-access)
 
-[Back to the guide](README.md)
-
-## Start with what your app needs
-
-| You need | Where to start |
-| --- | --- |
-| A relational database for a frontend and API | **Supabase** for Postgres, Auth and storage together. **Neon** or **Aiven** for a separate Postgres connection. |
-| A small SQLite-style database in the cloud | **Cloudflare D1** with a Worker or **Turso** with your existing backend. |
-| A document database or live synchronization | **Firestore** for a Firebase app, **Realtime Database** for a small synchronized JSON tree, or **MongoDB Atlas** if you use the MongoDB driver. |
-| Session state, a cache, rate limits, or ephemeral agent memory | **Upstash Redis**, **Redis Cloud**, or **Aiven Valkey**. Keep the authoritative copy of important data in persistent storage. |
-| Files that stay available after your service restarts | **Supabase Storage**, **Neon Object Storage**, **Upstash Blob**, or **Backblaze B2** for modest files. **Cloudflare R2** if download traffic matters and the team can enable billing. |
-| Vector search over a fixed, small corpus | Bundle a read-only **FAISS**, **Chroma**, or **LanceDB** index. If you already use Postgres, try **pgvector** first. |
-| A managed vector endpoint for an evolving corpus | **Qdrant Cloud**, **Pinecone**, **Weaviate Cloud**, **Zilliz Cloud**, or **Upstash Vector**. Choose based on quota, filters, region, and what happens after inactivity. |
-
-**Funding labels.** **Free** means a recurring no-cost plan. **Billing** needs a payment method or eligible cloud subscription and can incur charges outside the allowance. **Trial** expires or runs out of credits. **Student** needs separate eligibility or verification. **Self-hosted** means you supply the machine and persistent storage. A region where the provider runs the service and a country where an account can sign up are different. Check payment and student eligibility for your own account. Microsoft lists North Macedonia as a USD billing market, which by itself says nothing about approval of a student application. [Azure billing markets](https://learn.microsoft.com/en-us/azure/cost-management-billing/microsoft-customer-agreement/microsoft-customer-agreement-faq)
+Provider documentation checked **4 December 2026**.
 
 ## SQL and relational databases
 
-| Service | Funding and allowance | Fit and limits for a demo | Official sources |
-| --- | --- | --- | --- |
-| Supabase Postgres | **Free, no card.** 500 MB per database and up to two active Free projects. | Also includes Auth, APIs, Storage and the pgvector extension. Low activity over seven days can trigger a pause. The owner can restore it in the dashboard. | [Pricing](https://supabase.com/pricing) · [Project pausing](https://supabase.com/docs/guides/platform/free-project-pausing) |
-| Neon Postgres | **Free, no card.** 1 GB per project, 20 GB across projects, 100 compute-unit hours and 5 GB public network transfer per project per month. | Branching, connection pooling and pgvector. Idle compute scales to zero. After the monthly compute or transfer limit, the project’s compute is suspended until reset. | [Pricing and limits](https://neon.com/pricing) · [October 2026 storage increase](https://neon.com/blog/neon-free-plan-1-gb-per-project) |
-| Nhost Starter | **Free.** One active project with 1 GB database, 1 GB file storage, and 5 GB egress. | Managed Postgres with a GraphQL API, Auth, and file storage. Useful if the team already uses Hasura GraphQL. | [Starter plan](https://nhost.io/pricing) |
-| Aiven for PostgreSQL | **Free, no card.** 1 GB disk, 1 GB RAM, one free service per type. | A conventional managed Postgres connection. Aiven may power off idle instances. The owner can restart them. | [Free tier](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier) · [pgvector](https://aiven.io/docs/products/postgresql/howto/use-pgvector) |
-| Cloudflare D1 | **Free** with Workers Free. SQLite semantics, 10 databases, 500 MB each and 5 GB total, with 5M rows read and 100K rows written per day. | Use with Workers or Pages Functions. The cap counts scanned rows, so indexes can help. | [Pricing](https://developers.cloudflare.com/d1/platform/pricing/) · [Limits](https://developers.cloudflare.com/d1/platform/limits/) |
-| Turso Cloud | **Free, no card.** Up to 100 databases and 5 GB total storage, plus monthly usage caps. | SQLite-compatible hosted SQL and native vector search. Use the remote endpoint for shared writes. | [Pricing](https://turso.tech/pricing) · [Vector example](https://turso.tech/blog/one-postgres-a-database-per-user-or-both) |
-| Render Postgres | **Trial-style free instance.** 1 GB storage. Database expires after 30 days, with a 14-day window to upgrade before deletion. | Convenient with a Render API. Keep a dump and place the judging window inside those 30 days. | [Free service limits](https://render.com/docs/free) |
-| Koyeb Postgres | **Billing.** One free database with 1 GB storage and a five-hour active-time limit. | Use the Starter plan. Koyeb requires a card and documents a verification hold and charges for selecting a paid plan. | [Plans and card verification](https://www.koyeb.com/docs/faqs/pricing) · [Database docs](https://www.koyeb.com/docs/databases) |
-| Railway database templates | **Free, no card.** Current pricing lists $5 monthly usage and 0.5 GB volume storage per service on Free. | One-click Postgres, MySQL, Redis and MongoDB. Compute and volume usage consume credits. Confirm the balance and service status in your dashboard before judging. | [Current pricing](https://railway.com/pricing) · [Database template](https://docs.railway.com/databases/postgresql) |
-| Fly.io Managed Postgres Developer | **Billing for the recurring allowance.** The Developer database costs $4/month within the $5 monthly Free allowance after adding a card. It includes up to 5 GB storage. | The allowance is shared with other resources in your personal organization. Exhausting it automatically switches the organization to paid usage and bills the entire month from the first cent. The one-time no-card credit is $1 for seven days. | [Free plan and billing trigger](https://docs.fly.io/about/free-plan) · [Resource pricing](https://docs.fly.io/about/pricing) |
-| CockroachDB Cloud | **Trial.** New Cloud organizations get $400 for 30 days. Standard can be tried without a card. | Distributed SQL with PostgreSQL wire compatibility. When the grant or time runs out, clusters pause. The provider gives 30 days to add billing before deletion. | [Current pricing for new organizations](https://www.cockroachlabs.com/pricing/) |
-| Amazon RDS | **AWS trial credits.** Eligible new customers get $100 initially and can earn up to $100 more. The Free plan ends at six months or when its credits are spent. | Use a supported RDS database such as Postgres or MySQL, check Free plan instance eligibility, and monitor credit. The older 12-month RDS offer applies to eligible legacy accounts. | [AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/) · [RDS FAQ](https://aws.amazon.com/rds/faqs/) |
-| Azure SQL Database | **Eligible subscription.** The free offer gives 100,000 serverless vCore-seconds monthly and 32 GB each of data and backup storage per database, up to 10 databases per subscription. | SQL Server / T-SQL. Choose the option to pause when the monthly allowance runs out if you want a hard stop. Azure for Students Starter is excluded from this offer. | [Free offer](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-offer?view=azuresql) · [Eligibility FAQ](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier-faq?view=azuresql) |
-| Azure Database for PostgreSQL or MySQL Flexible Server | **Billing or eligible Azure student offer.** Microsoft lists 750 hours of B1MS compute and 32 GB each of database and backup storage per month on its eligible 12-month offers. | Pick the engine your app uses and the exact SKU in the offer. Azure’s Postgres option supports pgvector. | [Azure free account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account) · [Azure for Students](https://azure.microsoft.com/en-us/free/students/) · [Azure vector service comparison](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/vector-search) |
-| Google Cloud SQL and Firebase SQL Connect | **Trial, Google Cloud billing account.** Eligible Cloud SQL instances can run on trial for up to 30 days. Firebase advertises a separate three-month trial for the first default Cloud SQL instance created through SQL Connect. | Managed SQL. Check the trial’s restrictions and metered extras. The Cloud SQL trial bills public-internet and cross-region transfer and final backup separately. | [Postgres trial instance](https://docs.cloud.google.com/sql/docs/postgres/free-trial-instance) · [Firebase pricing](https://firebase.google.com/pricing) · [Google Cloud Free Program](https://docs.cloud.google.com/free/docs/free-cloud-features) |
-| Google Spanner | **Trial, Google Cloud billing account.** 90 days and up to 10 GB on the free trial instance. | Distributed SQL with GoogleSQL or PostgreSQL dialect. Useful if the project already relies on Spanner features. | [Free trial instance](https://docs.cloud.google.com/spanner/docs/free-trial-instance) |
-| Oracle Autonomous AI Database | **Billing verification.** The OCI Always Free offering includes up to two instances with roughly 20 GB each. Eligible accounts can additionally use $300 for up to 30 days. | A fit for projects that already use Oracle SQL. Check home-region availability and the documented idle stop and reclamation rules. | [Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) · [Account FAQ](https://www.oracle.com/cloud/free/faq/) |
-| DigitalOcean Managed Databases | **Trial credit, payment method.** Eligible new accounts receive $5 for 90 days under the ordinary signup offer. | Compare the grant with the minimum monthly cost and partial-month billing. Keep a dump and track the remaining balance. | [Signup credit](https://docs.digitalocean.com/platform/billing/signup-credit/) · [Managed database pricing](https://www.digitalocean.com/pricing/managed-databases) |
-| SQLite, DuckDB, or PocketBase on your app host | **Self-hosted.** SQL data lives in a file or persistent volume. | SQLite or PocketBase for a small single-host app. DuckDB for analytical queries. Bundle a read-only seed file when judges only need browsing. A writable deployment needs storage that survives redeploys and restarts. | [SQLite fits](https://sqlite.org/whentouse.html) · [DuckDB docs](https://duckdb.org/docs/stable/) · [PocketBase deployment](https://pocketbase.io/docs/going-to-production/) |
+**Top picks**
 
-For MySQL, compare Railway’s free template, eligible AWS, Azure and Google Cloud offers, and self-hosting. Aiven closed free MySQL to new services, and PlanetScale retired its free Hobby tier. [Aiven notice](https://aiven.io/free-mysql-database-retired) · [PlanetScale notice](https://planetscale.com/changelog/deprecating-hobby)
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Supabase Postgres](https://supabase.com/pricing) | Postgres, Auth, API, pgvector | Free plan | 500 MB/project, 2 active projects | No | [Pauses after low activity](https://supabase.com/docs/guides/platform/free-project-pausing) |
+| [Neon Postgres](https://neon.com/pricing) | Postgres, pooling, branching | Free plan | 1 GB/project, 100 compute-unit hours/month | No | Scales to zero, 5 GB transfer/month/project |
+| [Cloudflare D1](https://developers.cloudflare.com/d1/platform/pricing/) | SQLite SQL for Workers or Pages Functions | Free plan | 10 databases, 500 MB each, 5 GB total | No | 5M rows read, 100K written/day |
+| [Turso Cloud](https://turso.tech/pricing) | SQLite-compatible SQL and vectors | Free plan | 100 databases, 5 GB total | No | Monthly read and write caps |
+| [Aiven for PostgreSQL](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier) | Managed Postgres and pgvector | Free plan | 1 GB disk, 1 GB RAM | No | One per service type, may power off idle |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Nhost Starter](https://nhost.io/pricing) | Postgres, GraphQL, Auth, files | Free plan | 1 GB DB, 1 GB files, 5 GB egress | Check signup | One active project |
+| [Render Postgres](https://render.com/docs/free#free-postgres) | Managed Postgres | Limited trial | 1 GB for 30 days | No | 14 days to upgrade after expiry |
+| [Koyeb Postgres](https://www.koyeb.com/docs/databases) | Managed Postgres | Free plan | 1 GB, five active hours | Yes | [Verification hold](https://www.koyeb.com/docs/faqs/pricing) |
+| [Railway database templates](https://docs.railway.com/databases/postgresql) | Postgres, MySQL, MongoDB, Redis | Monthly credit | $5 usage/month, 0.5 GB volume/service | No | Compute and volume share credit |
+| [Fly.io Managed Postgres Developer](https://docs.fly.io/about/pricing) | Managed Postgres | Monthly credit | $5/month shared, DB costs $4/month | Yes | Exhaustion triggers full-month billing |
+| [CockroachDB Cloud Standard](https://www.cockroachlabs.com/pricing/) | Distributed SQL, PostgreSQL wire protocol | One-time credit | $400 for 30 days | No | Pauses at expiry, 30-day recovery |
+| [Amazon RDS](https://aws.amazon.com/rds/) | Managed Postgres, MySQL and other engines | One-time credit | Shared AWS credit | Varies | Eligible engine and instance |
+| [Azure SQL Database](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-offer?view=azuresql) | SQL Server, T-SQL | Metered free quota | 100K vCore-seconds/month, 32 GB storage | Varies | 10 per subscription, optional auto-pause |
+| [Azure Database for PostgreSQL](https://azure.microsoft.com/en-us/products/postgresql/) | Managed PostgreSQL, pgvector | Limited trial | 750 B1MS hours and 32 GB/month, 12 months | Varies | Eligible Flexible Server SKU |
+| [Azure Database for MySQL](https://azure.microsoft.com/en-us/products/mysql/) | Managed MySQL | Limited trial | 750 B1MS hours and 32 GB/month, 12 months | Varies | Eligible Flexible Server SKU |
+| [Google Cloud SQL](https://docs.cloud.google.com/sql/docs/postgres/free-trial-instance) | Managed Postgres or MySQL | Limited trial | Eligible instance for 30 days | Yes | Some network transfer and final backup billed |
+| [Firebase SQL Connect](https://firebase.google.com/products/sql-connect) | Postgres and client SDKs | Limited trial | First default Cloud SQL instance, three months | Yes | Eligible Cloud SQL instance on Blaze |
+| [Google Spanner](https://docs.cloud.google.com/spanner/docs/free-trial-instance) | Distributed GoogleSQL or PostgreSQL dialect | Limited trial | Up to 10 GB for 90 days | Yes | Google Cloud billing account |
+| [Oracle Autonomous AI Database](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) | Oracle SQL | Free plan | Two instances, roughly 20 GB each | Yes | Home region availability and idle reclamation |
+| [DigitalOcean Managed Databases](https://www.digitalocean.com/pricing/managed-databases) | Managed databases | One-time credit | $5 signup credit for 90 days | Yes | Credit may run out before trial ends |
+| [SQLite](https://sqlite.org/whentouse.html) | Single-file relational database | Bring your own compute | Software | N/A | Durable disk for shared writes |
+| [DuckDB](https://duckdb.org/docs/stable/) | In-process analytical SQL | Bring your own compute | Software | N/A | Best with a bundled read-only dataset |
+| [PocketBase](https://pocketbase.io/docs/going-to-production/) | SQLite, Auth, files, REST API | Bring your own compute | Software | N/A | Persist the app’s data directory |
+| [PostgreSQL](https://www.postgresql.org/) | Relational database server | Bring your own compute | Software | N/A | Persist database data and backups |
+| [MariaDB](https://mariadb.org/) | Relational database server | Bring your own compute | Software | N/A | Maintain the server and durable disk |
+| [MySQL Community](https://dev.mysql.com/downloads/mysql/) | Relational database server | Bring your own compute | Software | N/A | Maintain the server and durable disk |
+
+- **Neon** also caps storage at 20 GB across projects. Compute or transfer exhaustion suspends compute until the next reset. **D1** counts scanned rows, so indexed queries can reduce usage. [Neon limits](https://neon.com/pricing) · [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
+- **Railway** publishes the credit on its pricing page. Check the balance in your dashboard. **Fly.io** bills the entire month from the first cent when the $5 allowance runs out. The Developer database includes up to 5 GB. The one-time no-card credit is $1 for seven days. [Railway pricing](https://railway.com/pricing) · [Fly.io billing triggers](https://docs.fly.io/about/free-plan)
+- **Azure SQL Database** includes 32 GB of backup storage as well. Azure for Students Starter is excluded. The PostgreSQL and MySQL Flexible Server offers also include 32 GB of backup storage. [Azure SQL eligibility](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier-faq?view=azuresql) · [Azure for Students](https://azure.microsoft.com/en-us/free/students/)
+- **Firebase SQL Connect** has a separate Cloud SQL trial for its first default instance. [Firebase pricing](https://firebase.google.com/pricing)
 
 ## Document, key-value, and analytics stores
 
-| Service | Funding and allowance | Fit and limits for a demo | Official sources |
-| --- | --- | --- | --- |
-| Firebase Cloud Firestore | **Free, no card** on Spark. One eligible free database per project, 1 GiB data, 50K document reads, 20K writes, and 20K deletes per day. | Document store with browser and mobile SDKs. Use Firebase Authentication and Security Rules for direct client access. Backups, PITR and some other features need billing. | [Firestore quota](https://firebase.google.com/docs/firestore/pricing) · [Spark/Blaze](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans) · [Security Rules](https://firebase.google.com/docs/rules) |
-| Firebase Realtime Database | **Free, no card** on Spark. 1 GB stored, 10 GB downloaded per month and 100 simultaneous connections. | Synchronized JSON for shared state, presence, or a small live dashboard. | [Pricing](https://firebase.google.com/pricing) · [Billing](https://firebase.google.com/docs/database/usage/billing) |
-| MongoDB Atlas Free | **Free, no card.** 512 MB shared cluster, with vector search included. | Atlas automatically pauses after 30 days with zero connections. Choose the cluster explicitly labeled Free. | [Pricing](https://www.mongodb.com/pricing) · [Free signup](https://www.mongodb.com/docs/drivers/go/current/get-started/) · [Limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) |
-| Couchbase Capella Operational | **Free, no card.** One small cluster per organization. | JSON documents, SQL++ and mobile synchronization. The cluster turns off after 72 hours without activity and is deleted after 30 days without activity. | [Pricing](https://www.couchbase.com/pricing/) · [Free cluster lifecycle](https://docs.couchbase.com/cloud/get-started/create-account.html) |
-| IBM Cloudant Lite | **Free** Lite plan, 1 GB storage and one Lite instance per IBM Cloud account. | CouchDB-compatible document database. Reaching the storage limit stops writes until the team deletes data or upgrades. Check IBM Cloud account requirements. | [Free plan and provisioning](https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-ibm-cloud-public) · [Pricing FAQ](https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-faq-pricing) |
-| Appwrite Cloud | **Free** with database, authentication, and storage. Published Free plan includes 2 GB storage. A **student** offer is separate. | A backend-as-a-service with client permissions. The Free plan pauses if it sees no development activity for seven consecutive days. The owner can reactivate it. | [Pricing](https://appwrite.io/pricing) · [Pause policy](https://appwrite.io/changelog/entry/2026-02-20-1) · [Student offer](https://education.github.com/pack) |
-| Upstash Redis | **Free, no card.** 256 MB maximum data size and 500K commands per month in the plan table. | Good for serverless cache or session state. Hitting the command limit stops new commands until reset. Adding your first payment method moves the account’s existing free resources to paid plans. | [Redis pricing](https://upstash.com/pricing/redis) · [Free limits and archiving](https://upstash.com/docs/redis/help/faq) · [Upgrade behavior](https://upstash.com/docs/redis/howto/upgrade-database) |
-| Redis Cloud Essentials | **Free, no card.** 30 MB. | A small managed Redis database for cache or simple search. | [Free setup](https://redis.io/docs/latest/operate/rc/databases/create-database/create-free-database/) · [No-card plan overview](https://redis.io/tutorials/what-is-redis/) |
-| Aiven for Valkey | **Free.** 1 GB RAM. | Use for Redis-compatible workloads if Aiven supports your region and the selected client features. | [Aiven free services](https://aiven.io/free-tier) |
-| Render Key Value | **Free** instance. | Use as a disposable Redis-compatible cache. Render can restart the Free instance and erase its data. | [Free Key Value limits](https://render.com/docs/free) |
-| Cloudflare Workers KV or Durable Objects | **Free** with Workers Free, under each product’s limits. | Workers KV fits mostly-read configuration or cache data with eventual consistency. Durable Objects with the SQLite storage backend fit sessions or per-room state that needs coordinated writes. | [Workers KV limits](https://developers.cloudflare.com/kv/platform/limits/) · [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) |
-| Amazon DynamoDB | **AWS Free Tier.** DynamoDB Standard includes the first 25 GB of storage and 25 provisioned read and write capacity units. | Design around partition keys. The provisioned-capacity allowance applies to the matching table class and billing mode. Check separately metered backups, cross-region features, and request usage. | [DynamoDB pricing](https://aws.amazon.com/dynamodb/pricing/) · [AWS Free Tier](https://aws.amazon.com/free/free-tier-faqs/) |
-| Azure Cosmos DB | **Eligible Azure subscription.** Opt in at account creation for 1,000 RU/s and 25 GB, one free-tier account per subscription. | For NoSQL, consider partition design and provisioned throughput. Free-tier coverage depends on the account configuration. The NoSQL API can also store embeddings. | [Free Tier](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier) · [Vector search](https://learn.microsoft.com/en-us/azure/cosmos-db/vector-search) |
-| IBM/DataStax Astra DB Serverless | **Free** monthly credits on the Free plan. | Cassandra-based NoSQL with a vector Data API. Free databases can suspend when the monthly grant runs out and resume when it refreshes. Check sign-up and the smaller list of Free regions. | [Plans](https://docs.datastax.com/en/astra-db-serverless/administration/subscription-plans.html) · [Database setup](https://docs.datastax.com/en/astra-db-serverless/databases/create-database.html) |
-| Google BigQuery Sandbox | **Free, no card.** Up to 10 GiB storage and 1 TiB data processed per month under sandbox rules. | Analytics and query demos. Tables, views and partitions expire after 60 days. Package source data and query files for later review. | [Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) · [No-card setup](https://cloud.google.com/blog/products/data-analytics/query-without-a-credit-card-introducing-bigquery-sandbox) |
+**Top picks**
 
-You can also run PostgreSQL, MariaDB or MySQL, MongoDB Community, or Valkey on a team-managed VM or container host. Use a persistent disk and connect through the app backend. See [hosting options](01-web-apps-and-apis.md).
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Firebase Cloud Firestore](https://firebase.google.com/docs/firestore/pricing) | Document DB, client SDKs | Free plan | 1 GiB, 50K reads/day | No | Spark, 20K writes and 20K deletes/day |
+| [MongoDB Atlas Free](https://www.mongodb.com/pricing) | Documents and vector search | Free plan | 512 MB shared cluster | No | [Pauses after 30 days idle](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) |
+| [Upstash Redis](https://upstash.com/pricing/redis) | Cache, sessions, rate limits | Free plan | 256 MB, 500K commands/month | No | Stops commands at the monthly cap |
+| [Firebase Realtime Database](https://firebase.google.com/docs/database/usage/billing) | Live JSON synchronization | Free plan | 1 GB stored, 10 GB downloads/month | No | 100 concurrent connections on Spark |
+| [Google BigQuery Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) | Analytical SQL | Free plan | 10 GiB stored, 1 TiB processed/month | No | Tables, views and partitions expire after 60 days |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Couchbase Capella Operational](https://docs.couchbase.com/cloud/get-started/create-account.html) | JSON, SQL++, mobile sync | Free plan | One small cluster | No | Off after 72h idle, deleted after 30 days |
+| [IBM Cloudant Lite](https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-ibm-cloud-public) | CouchDB-compatible documents | Free plan | One instance, 1 GB | Check signup | Writes stop at storage cap |
+| [Appwrite Cloud](https://appwrite.io/pricing) | Database, Auth and file storage | Free plan | 2 GB storage | Check signup | [Pauses after 7 days inactive](https://appwrite.io/changelog/entry/2026-02-20-1) |
+| [Redis Cloud Essentials](https://redis.io/docs/latest/operate/rc/databases/create-database/create-free-database/) | Managed Redis | Free plan | 30 MB | No | Small RAM budget |
+| [Aiven for Valkey](https://aiven.io/docs/products/valkey/concepts/valkey-free-tier) | Redis-compatible cache | Free plan | 1 GB RAM | No | Available regions and client features vary |
+| [Render Key Value](https://render.com/docs/free#free-key-value) | Redis-compatible cache | Free plan | One instance per workspace | No | Restarts erase its data |
+| [Cloudflare Workers KV](https://developers.cloudflare.com/kv/platform/limits/) | Mostly-read key-value data | Free plan | Workers Free quota | No | Eventual consistency |
+| [Cloudflare Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/) | Per-room state, SQLite-backed objects | Free plan | Workers Free quota | No | Check SQLite-backed request and storage caps |
+| [Amazon DynamoDB](https://aws.amazon.com/dynamodb/pricing/) | Document and key-value DB | Metered free quota | 25 GB, 25 provisioned read/write units each | Varies | Standard table class, extras metered |
+| [Azure Cosmos DB](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier) | NoSQL, optional vectors | Metered free quota | 1,000 RU/s, 25 GB | Varies | Opt in on creation, one per subscription |
+| [IBM/DataStax Astra DB Serverless](https://docs.datastax.com/en/astra-db-serverless/administration/subscription-plans.html) | Cassandra NoSQL, vector Data API | Monthly credit | Monthly credit | Check signup | Suspends when monthly grant runs out |
+| [MongoDB Community](https://www.mongodb.com/try/download/community) | Document database server | Bring your own compute | Software | N/A | Run on a VM with persistent storage |
+| [Valkey](https://valkey.io/) | Redis-compatible cache and key-value data | Bring your own compute | Software | N/A | Configure persistence for durable data |
+
+- The first payment method on an **Upstash** account moves existing free Redis, Vector, and Blob resources to paid plans. [Upstash billing behavior](https://upstash.com/docs/redis/howto/upgrade-database)
+- **Firestore** Spark includes one free database per project. Backups and point-in-time recovery require billing. Apply Security Rules if a browser or mobile client reads data directly. [Firestore limits](https://firebase.google.com/docs/firestore/pricing) · [Firebase Security Rules](https://firebase.google.com/docs/rules)
 
 ## Object storage, uploads and media
 
-Use object storage for files the live app reads or writes. For large public downloads check **egress** (data sent out), request limits, and the expiry of signed links. Package public model or dataset releases in the services listed in [Models](04-models.md) and [Datasets](05-datasets.md).
+**Top picks**
 
-| Service | Funding and allowance | Fit and limits for a demo | Official sources |
-| --- | --- | --- | --- |
-| Supabase Storage | **Free, no card.** 1 GB file storage and plan egress limits. | Small app uploads, images and PDFs. Public buckets are suitable for intentionally public files. Use private storage and signed downloads for other files. | [Pricing](https://supabase.com/pricing) · [Bucket access model](https://supabase.com/docs/guides/storage/buckets/fundamentals) |
-| Neon Object Storage | **Free, no card.** 5 GB per project. Egress counts toward the same project’s 5 GB monthly public network-transfer allowance. | S3-style object storage attached to a Neon project. Useful when the app already needs Neon Postgres. | [Pricing and transfer rules](https://neon.com/pricing) · [Object storage overview](https://neon.com/blog/building-neon-object-storage) |
-| Upstash Blob | **Free, no card.** 1 GB stored, 10 GB monthly egress per bucket and operation caps. | Hard caps stop serving requests after egress or operations are exhausted. Adding a card upgrades free resources. The larger advertised egress allowance applies to pay-as-you-go, where storage and requests are metered from the first unit. | [Blob pricing and caps](https://upstash.com/pricing/blob) · [Account upgrade behavior](https://upstash.com/docs/redis/howto/upgrade-database) |
-| Backblaze B2 | **Free to start without a billing method.** First 10 GB storage free, with egress up to three times average monthly storage included. | S3-compatible alternative for app blobs or downloads. Check the downloads quota if you keep only a small amount of data and it gets fetched repeatedly. | [Signup and billing help](https://help.backblaze.com/hc/en-us) · [B2 pricing and egress](https://help.backblaze.com/hc/en-us/articles/217667478-Understanding-B2-Pricing-Structure) |
-| Vercel Blob | **Free** allowance on Hobby, including 1 GB storage and separate requests/data-transfer limits. | Simple if the app already runs on Vercel and qualifies for Hobby. Select private or public access and keep write credentials server-side. | [Blob pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing) · [Hobby terms and limits](https://vercel.com/docs/plans/hobby) |
-| Appwrite Storage | **Free** as part of Appwrite’s account allowance. | Works with Appwrite permissions. A paused Appwrite project cannot serve files until reactivated. | [Pricing](https://appwrite.io/pricing) · [Pause policy](https://appwrite.io/changelog/entry/2026-02-20-1) |
-| Cloudflare R2 Standard | **Billing setup, recurring allowance.** 10 GB-months, 1M Class A and 10M Class B operations per month. Direct R2 internet egress is free. | S3-compatible storage. Complete R2 checkout and review overage rules. The recurring allowance applies to Standard storage. Public options include a rate-limited development URL or a custom domain. | [Setup](https://developers.cloudflare.com/r2/get-started/) · [Pricing](https://developers.cloudflare.com/r2/pricing/) · [Public access](https://developers.cloudflare.com/r2/buckets/public-buckets/) |
-| Google Cloud Storage and Cloud Storage for Firebase | **Billing.** Google Cloud’s free allowance includes 5 GB-months of Standard storage in eligible US regions and separate operations and transfer limits. | Cloud Storage for Firebase requires Blaze, including default buckets, from **3 February 2026**. Check the selected bucket’s region and whether legacy bucket terms apply. Firestore on Spark remains a separate database option. | [Firebase change](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024) · [Cloud Storage pricing and regions](https://cloud.google.com/storage/pricing) |
-| Amazon S3 | **AWS trial credits.** Standard S3 is listed under AWS’s newer Free signup. | Useful for an AWS-hosted app, assets or exports. Standard storage, requests and data transfer are metered separately. Verify which usage your credits cover. | [S3 pricing](https://aws.amazon.com/s3/pricing/) · [AWS Free services](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) |
-| Azure Blob Storage | **Billing or eligible Azure student offer.** New-account free services list 5 GB of hot LRS block blobs, 20K reads and 10K writes monthly for 12 months. | Check redundancy, operation usage and downloads. File-sharing service Azure Files has a separate offer. | [Azure free services](https://azure.microsoft.com/en-us/pricing/free-services/) · [Blob pricing](https://azure.microsoft.com/en-us/pricing/details/storage/blobs/) |
-| Oracle Cloud Object Storage | **Billing verification.** 20 GB Always Free object storage and separate request limits. | Useful when the app already uses OCI or for eligible reproducible artifacts. Check the home region and usage class in the offer. | [Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) · [Free Tier FAQ](https://www.oracle.com/cloud/free/faq/) |
-| Cloudinary | **Free, no card.** 25 monthly credits shared across transformation, storage and delivery. | Good for image and video asset management and optimizations. Use the credit formula to size the demo. | [Pricing](https://cloudinary.com/pricing) · [Credit rules](https://cloudinary.com/documentation/billing_and_plans) |
-| Uploadcare | **Free** plan after its trial if no card is added. Separate limits on operations, bandwidth and storage. | Upload widgets and CDN delivery for app media or documents. Review the free plan’s intended-use restrictions. | [Plans](https://uploadcare.com/pricing/) · [Trial-to-Free behavior](https://uploadcare.com/docs/billing/) |
-| Mux Video | **Free, no card.** Up to 10 stored videos and 100,000 delivery minutes per month under the Free plan limits. | On-demand video processing and streaming. Useful when video playback is part of what judges should test. | [Pricing](https://www.mux.com/pricing) · [Free plan](https://www.mux.com/blog/free-plan) |
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Supabase Storage](https://supabase.com/docs/guides/storage) | Uploads, public and private buckets | Free plan | 1 GB files | No | Separate egress cap |
+| [Cloudflare R2 Standard](https://developers.cloudflare.com/r2/pricing/) | S3-compatible storage | Metered free quota | 10 GB-month, 1M Class A, 10M Class B operations | Yes | Paid overages, direct internet egress free |
+| [Backblaze B2](https://www.backblaze.com/cloud-storage) | S3-compatible storage | Metered free quota | 10 GB, egress 3× average storage | No | Repeated downloads can exhaust egress |
+| [Cloudinary](https://cloudinary.com/pricing) | Image/video storage and transformation | Free plan | 25 monthly credits | No | Storage, delivery and transforms share credits |
+| [Upstash Blob](https://upstash.com/pricing/blob) | Object storage and downloads | Free plan | 1 GB, 10 GB egress/month | No | Hard egress and operation caps |
 
-For very small, public and immutable files, a static deployment or a versioned repository download can serve the demo without a separate object store. For writable storage you run yourself, use the app host’s persistent volume or an S3-compatible system such as SeaweedFS and account for the cost of the server, disk, and network transfer. [SeaweedFS project](https://github.com/seaweedfs/seaweedfs)
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Neon Object Storage](https://neon.com/blog/building-neon-object-storage) | S3-style project storage | Free plan | 5 GB/project | No | Shares project’s 5 GB/month transfer |
+| [Vercel Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing) | App files, private or public | Free plan | 1 GB on Hobby | No | Hobby eligibility and transfer caps |
+| [Appwrite Storage](https://appwrite.io/docs/products/storage) | App files and access policies | Free plan | Shared Appwrite Storage allowance | Check signup | Files unavailable when project pauses |
+| [Google Cloud Storage](https://cloud.google.com/storage/pricing) | Cloud object storage | Metered free quota | 5 GB-month Standard in eligible US regions | Yes | Operations and transfers metered |
+| [Cloud Storage for Firebase](https://firebase.google.com/docs/storage) | App uploads, Firebase rules | Metered free quota | Eligible GCS bucket allowance | Yes | [Blaze required, including default buckets](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024) |
+| [Amazon S3](https://aws.amazon.com/s3/pricing/) | Object storage and downloads | One-time credit | Shared AWS credit for eligible use | Varies | Storage, requests and transfers metered |
+| [Azure Blob Storage](https://azure.microsoft.com/en-us/pricing/details/storage/blobs/) | Object storage | Limited trial | 5 GB/month, 20K reads, 10K writes | Varies | Hot LRS block blobs, 12 months |
+| [Azure Files](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-introduction) | Managed file shares | Limited trial | 5 GB/month for 12 months | Varies | Eligible new-account offer |
+| [Oracle Cloud Object Storage](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) | Object storage | Free plan | 20 GB | Yes | Request limits and home region |
+| [Uploadcare](https://uploadcare.com/pricing/) | Upload widgets, file and media CDN | Free plan | Free plan after trial | No | Operation, storage, bandwidth and use restrictions |
+| [Mux Video](https://www.mux.com/pricing) | On-demand video processing and streaming | Free plan | 10 videos, 100K delivery minutes/month | No | Plan media limits apply |
+| [SeaweedFS](https://github.com/seaweedfs/seaweedfs) | S3-compatible file and object storage | Bring your own compute | Software | N/A | Supply a server, disk, and network |
+
+Use public buckets for intentionally public files and private buckets for signed downloads. Check expiry on signed links and whether judges can open them. An immutable file can live on a [static host](01-web-apps-and-apis.md) or a [versioned repository](05-datasets.md). For downloadable artifacts, see [Models](04-models.md) and [Datasets](05-datasets.md). [Bucket access model](https://supabase.com/docs/guides/storage/buckets/fundamentals) · [R2 public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/)
 
 ## Vector search and RAG indexes
 
-Search capacity depends on the number and dimensions of embeddings, metadata, and the index type. A vector provider’s free database quota and an embedding or chat model’s quota are separate. See [AI agents and RAG](03-ai-agents-and-rag.md) for inference and running the app.
-
 ### Managed vector and hybrid search
 
-| Service | Funding and allowance | Fit and limits for a demo | Official sources |
-| --- | --- | --- | --- |
-| Qdrant Cloud | **Free, no card.** Shared single node, 1 GB RAM and 4 GB disk. | Dense, sparse, and metadata-filtered search. Suspends after seven days idle and can be deleted after four weeks idle. | [Free cluster setup and lifecycle](https://qdrant.tech/documentation/cloud/create-cluster/) |
-| Pinecone Starter | **Free.** Up to 2 GB storage, 2M write units and 1M read units monthly. | Starter uses AWS us-east-1. Use Starter for the recurring allowance. Pinecone also advertises a separate credit-based Standard trial. | [Starter limits and pricing](https://www.pinecone.io/pricing/) · [Account quotas](https://docs.pinecone.io/reference/api/database-limits) |
-| Weaviate Cloud Free | **Free, no card.** 100K objects, 10 GB disk, 1 GB memory, one collection. | Dense and hybrid search. Free databases suspend after seven days idle and are deleted at 30 days of total inactivity. Use the current Free plan instead of older sandbox instructions. | [Pricing](https://weaviate.io/pricing) · [Free database lifecycle](https://docs.weaviate.io/cloud/manage-clusters/create) |
-| Zilliz Cloud Free | **Free, no card.** 5 GB storage, 2.5M vector compute units per month, up to five collections. | Managed Milvus. Free clusters suspend after seven days idle. Zilliz separately offers credits for paid cluster types with different conditions. | [Free cluster and credits](https://docs.zilliz.com/docs/free-trials) · [Cluster lifecycle](https://docs.zilliz.com/docs/faq-cluster) |
-| Upstash Vector | **Free, no card.** 10K queries/day, 1 GB total data, 1,536 dimensions per vector, and 200M vectors × dimensions cap. | HTTP-friendly for serverless apps. Adding a card affects all free resources on the account. | [Pricing](https://upstash.com/pricing/vector) · [Account upgrade behavior](https://upstash.com/docs/redis/howto/upgrade-database) |
-| Cloudflare Vectorize | **Free** with Workers Free. 5M stored vector dimensions and 30M queried vector dimensions/month. | Convenient with Workers and D1. Quotas count dimensions. For example, 1,000 chunks with 768 dimensions use 768,000 stored dimensions before any duplication. | [Pricing and calculation](https://developers.cloudflare.com/vectorize/platform/pricing/) · [Limits](https://developers.cloudflare.com/vectorize/platform/limits/) |
-| Supabase Storage Vector Buckets | **Free during public alpha**, subject to the provider’s fair-use conditions. | Separate from pgvector and regular file buckets. Use the alpha when its API suits your prototype and keep a way to rebuild the index. | [Vector Buckets docs](https://supabase.com/docs/guides/storage/vector/introduction) · [Alpha terms](https://supabase.com/blog/vector-buckets) |
-| Aiven for OpenSearch | **Free.** Published allowance includes 20 GB storage and 4 GB RAM. | Useful for keyword and vector retrieval together. Aiven’s Free OpenSearch ships with the k-NN plugin enabled. | [Free OpenSearch](https://aiven.io/free-opensearch) · [Free service allowances](https://aiven.io/free-tier) |
-| Chroma Cloud | **Trial credits.** $5 for new users on the cloud service. | Useful if you already use Chroma locally and want a managed endpoint. Track credit usage. Embedding or file-processing workflows can add metered steps. | [Cloud pricing and credits](https://docs.trychroma.com/cloud/pricing) |
-| Typesense Cloud | **One-time free usage.** First 720 hours and 10 GB bandwidth for eligible configurations. | Good for keyword, typo-tolerant, and hybrid search. Paid usage can begin when the initial allowance ends if you added billing. | [Cloud allowance](https://cloud-help.typesense.org/article/how-does-the-free-tier-work) · [Vector search](https://typesense.org/docs/guide/semantic-search.html) |
-| Azure AI Search Free | **Eligible Azure subscription.** Dedicated Free tier includes 50 MB storage and finite index quotas. | Managed hybrid search for small demos. Check vector quotas for the free SKU and the cost of embedding/enrichment if you connect those services. | [Try for free](https://learn.microsoft.com/en-us/azure/search/search-try-for-free) · [Vector search](https://learn.microsoft.com/en-us/azure/search/vector-search-overview) |
-| AWS S3 Vectors | **Billing or eligible AWS credits.** Storage, vector writes and queries are metered. Check the account and region’s eligibility. | Managed AWS vector search for projects already using AWS. A vector bucket is a separate product configuration from a regular S3 bucket. | [S3 pricing](https://aws.amazon.com/s3/pricing/) · [S3 Vectors docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-getting-started.html) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Qdrant Cloud](https://qdrant.tech/documentation/cloud/create-cluster/) | Dense, sparse, filtered search | Free plan | 1 GB RAM, 4 GB disk | No | Suspends at 7 days idle, deletes at 4 weeks |
+| [Pinecone Starter](https://www.pinecone.io/pricing/) | Managed vector search | Free plan | 2 GB, 2M write and 1M read units/month | No | AWS us-east-1 |
+| [Weaviate Cloud Free](https://docs.weaviate.io/cloud/manage-clusters/create) | Dense and hybrid search | Free plan | 100K objects, 10 GB disk, one collection | No | Suspends after 7 idle days, deletes after 30 days |
+| [Cloudflare Vectorize](https://developers.cloudflare.com/vectorize/platform/pricing/) | Managed vector search for Workers | Free plan | 5M stored, 30M queried dimensions/month | No | Dimensions determine index capacity |
+| [Upstash Vector](https://upstash.com/pricing/vector) | HTTP vector search | Free plan | 10K queries/day, 1 GB data | No | 1,536 dimensions/vector, 200M dimensions total |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Zilliz Cloud Free](https://docs.zilliz.com/docs/free-trials) | Managed Milvus | Free plan | 5 GB, 2.5M vector CUs/month, 5 collections | No | [Suspends at 7 days idle](https://docs.zilliz.com/docs/faq-cluster) |
+| [Supabase Storage Vector Buckets](https://supabase.com/docs/guides/storage/vector/introduction) | Managed vector buckets | Free plan | Public alpha with [fair use](https://supabase.com/blog/vector-buckets) | No | Alpha API and terms can change |
+| [Aiven for OpenSearch](https://aiven.io/free-opensearch) | Keyword and k-NN vector search | Free plan | 20 GB storage, 4 GB RAM | No | Free service availability |
+| [Chroma Cloud](https://docs.trychroma.com/cloud/pricing) | Managed retrieval | One-time credit | $5 for new users | Check signup | Processing and embedding can consume credit |
+| [Typesense Cloud](https://cloud-help.typesense.org/article/how-does-the-free-tier-work) | Typo-tolerant keyword and hybrid search | Limited trial | 720 hours, 10 GB bandwidth once | Check signup | Paid usage can start after allowance |
+| [Azure AI Search Free](https://learn.microsoft.com/en-us/azure/search/search-try-for-free) | Managed hybrid search | Free plan | 50 MB on Dedicated Free tier | Varies | Index caps, embedding can cost extra |
+| [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-getting-started.html) | Managed vector buckets | One-time credit | Eligible AWS credit | Varies | Writes, queries and storage metered |
+| [Pinecone Standard](https://www.pinecone.io/pricing/) | Managed vector search | One-time credit | Separate provider trial credit | Check signup | Paid plan after trial |
+| [Zilliz Cloud paid cluster trial](https://docs.zilliz.com/docs/free-trials) | Managed Milvus Serverless or Dedicated | One-time credit | Provider trial credits | Varies | Different terms from regular Free clusters |
 
 ### Reuse a database you already run
 
-| Option | Funding | Fit | Official sources |
-| --- | --- | --- | --- |
-| PostgreSQL with pgvector | The same Postgres plan. Works on Supabase, Neon and Aiven. AWS RDS PostgreSQL and Google Cloud SQL offer the extension on supported versions. | Store chunks, metadata and embeddings alongside app records. Use SQL filters and exact distance for small corpora or add an approximate index when the corpus requires it. | [pgvector](https://github.com/pgvector/pgvector) · [Supabase](https://supabase.com/docs/guides/database/extensions/pgvector) · [Neon](https://neon.com/docs/extensions/pgvector) · [Aiven](https://aiven.io/docs/products/postgresql/howto/use-pgvector) · [RDS versions](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.FeatureSupport.Extensions.html) · [Cloud SQL release notes](https://docs.cloud.google.com/sql/docs/release-notes) |
-| MongoDB Atlas Vector Search | Atlas Free cluster for small datasets. | Store embeddings next to MongoDB documents and use Atlas’s search index. Check Free cluster limits and index quotas. | [Atlas Vector Search](https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/) · [Free cluster limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) |
-| Firestore vector search | Use Firestore’s applicable quota. Reads include index entries scanned by nearest-neighbor operations. | An option for apps already on Firestore. Use a supported server SDK and configure the vector index before judging. | [Vector search](https://firebase.google.com/docs/firestore/vector-search) · [Read billing](https://firebase.google.com/docs/firestore/pricing) |
-| Turso vector search | Uses the Turso Cloud plan or local library runtime. | An embedded- or remote-SQLite approach for small corpora and apps already using Turso. | [Turso vector example](https://turso.tech/blog/one-postgres-a-database-per-user-or-both) |
-| Azure Cosmos DB for NoSQL, Azure SQL, or Azure PostgreSQL | Uses the chosen Azure database subscription or offer. | Azure Cosmos DB stores vectors with JSON documents. Azure SQL provides vector types and functions. Azure PostgreSQL can use pgvector. Check the index type and features available on your exact SKU. | [Cosmos DB vector search](https://learn.microsoft.com/en-us/azure/cosmos-db/vector-search) · [Azure vector services comparison](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/vector-search) |
-| Redis Cloud with vector search | The Redis Cloud 30 MB Free plan can run a small vector-search demo. | Good for a tiny index when you already use Redis and can fit the data and index in RAM. | [Redis vector support](https://redis.io/faq/doc/28x16buszr/can-i-use-redis-as-a-vector-database) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Supabase pgvector](https://supabase.com/docs/guides/database/extensions/pgvector) | SQL filters and vector indexes | Included with base plan | Free Postgres plan quota | No | Indexes count toward DB storage |
+| [Neon pgvector](https://neon.com/docs/extensions/pgvector) | SQL filters and vector indexes | Included with base plan | Free Postgres plan quota | No | Shares Postgres compute and storage |
+| [MongoDB Atlas Vector Search](https://www.mongodb.com/docs/vector-search/) | JSON documents and vector indexing | Included with base plan | Atlas Free cluster | No | Free cluster and index quotas |
+| [Firestore vector search](https://firebase.google.com/docs/firestore/vector-search) | Nearest-neighbor document search | Included with base plan | Firestore Spark quota | No | Index-entry reads consume quota |
+| [Turso vector search](https://turso.tech/blog/one-postgres-a-database-per-user-or-both) | SQLite-compatible vector queries | Included with base plan | Free Turso quota or local runtime | No | Shares app data quota |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Aiven pgvector](https://aiven.io/docs/products/postgresql/howto/use-pgvector) | SQL filters and vector indexes | Included with base plan | Free Postgres plan quota | No | One free instance per service type |
+| [Amazon RDS PostgreSQL](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.FeatureSupport.Extensions.html) | PostgreSQL vector extension | Included with base plan | Eligible RDS credit | Varies | Check extension version |
+| [Google Cloud SQL for PostgreSQL](https://docs.cloud.google.com/sql/docs/release-notes) | PostgreSQL vector extension | Included with base plan | Eligible DB trial | Yes | Check extension version |
+| [Azure Cosmos DB for NoSQL](https://learn.microsoft.com/en-us/azure/cosmos-db/vector-search) | JSON with vector indexes | Included with base plan | Eligible Cosmos DB quota | Varies | Confirm index type and SKU |
+| [Azure SQL Database](https://learn.microsoft.com/en-us/azure/azure-sql/multi-model-features?view=azuresql-db) | Vector types and functions in SQL | Metered free quota | Eligible Azure SQL quota | Varies | Confirm index type and SKU |
+| [Azure Database for PostgreSQL](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/vector-search) | PostgreSQL with pgvector | Limited trial | Eligible Flexible Server quota | Varies | Confirm extension and SKU |
+| [Redis Cloud vector search](https://redis.io/faq/doc/28x16buszr/can-i-use-redis-as-a-vector-database) | In-memory vector search | Included with base plan | 30 MB on Free Redis Cloud | No | Dataset and index must fit RAM |
 
 ### Embedded or self-hosted
 
-| Option | How it fits | Official sources |
-| --- | --- | --- |
-| FAISS | In-process dense search library. Save the built index and its document metadata together. The app host supplies RAM and CPU or GPU. | [FAISS project](https://github.com/facebookresearch/faiss) |
-| Chroma or LanceDB Embedded | In-process or local persistent retrieval. Package a frozen index with the app or attach a persistent disk for updates. | [Chroma repository](https://github.com/chroma-core/chroma) · [LanceDB Embedded](https://www.lancedb.com/lp/lancedb-oss-vs-pylance) |
-| DuckDB VSS | SQL-based local vector queries. The HNSW persistence option is documented as experimental. Keep a rebuild path. | [DuckDB VSS](https://duckdb.org/docs/2.0/core_extensions/vss) |
-| Qdrant, Weaviate, Milvus, OpenSearch or Typesense | Run the server beside the backend or on a VM you control. Budget for memory and persistent storage. A separate managed-service subscription is unnecessary. | [Qdrant setup](https://qdrant.tech/documentation/install/) · [Weaviate Docker](https://docs.weaviate.io/deploy/installation-guides/docker-installation) · [Milvus](https://milvus.io/docs/install_standalone-docker.md) · [OpenSearch](https://docs.opensearch.org/latest/install-and-configure/install-opensearch/docker/) · [Typesense](https://typesense.org/docs/guide/install-typesense.html) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Chroma](https://github.com/chroma-core/chroma) | Local or server vector retrieval | Bring your own compute | Software | N/A | Persistent disk for live updates |
+| [FAISS](https://github.com/facebookresearch/faiss) | In-process dense vector search | Bring your own compute | Software | N/A | Save index and document metadata together |
+| [pgvector](https://github.com/pgvector/pgvector) | SQL filters, exact and approximate search | Bring your own compute | PostgreSQL extension | N/A | Supply a persistent PostgreSQL database |
+| [LanceDB Embedded](https://www.lancedb.com/lp/lancedb-oss-vs-pylance) | In-process vector retrieval | Bring your own compute | Software | N/A | Bundle the index or attach a disk |
+| [Qdrant](https://qdrant.tech/documentation/install/) | Vector database server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [DuckDB VSS](https://duckdb.org/docs/2.0/core_extensions/vss) | Local SQL vector queries | Bring your own compute | Software | N/A | HNSW persistence is experimental |
+| [Weaviate](https://docs.weaviate.io/deploy/installation-guides/docker-installation) | Vector and hybrid search server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
+| [Milvus](https://milvus.io/docs/install_standalone-docker.md) | Vector database server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
+| [OpenSearch](https://docs.opensearch.org/latest/install-and-configure/install-opensearch/docker/) | Keyword and vector search server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
+| [Typesense](https://typesense.org/docs/guide/install-typesense.html) | Keyword and hybrid search server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
+
+A static index can ship with the app. An index that accepts updates needs persistence and a rebuild route. Quotas vary with embedding dimensions, metadata and index type. Inference and embedding quotas are separate. [AI agents and RAG](03-ai-agents-and-rag.md) · [App hosting](01-web-apps-and-apis.md)
 
 ## Credits and review access
 
-- **AWS Free signup** usually requires no payment method for new customers. AWS can request one for identity verification, and the advanced signup route requires one. Check that your chosen service and feature are supported on the Free plan. [AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/) · [Advanced signup](https://docs.aws.amazon.com/accounts/latest/reference/getting-started.html) · [Supported services](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html)
-- **Azure for Students** offers eligible students $100 for 12 months without a credit card. The ordinary **Azure free account** gives eligible new accounts $200 for 30 days with payment verification. Compare its per-service quotas with the student offer in your dashboard. [Azure for Students](https://azure.microsoft.com/en-us/free/students/) · [Azure free-account FAQ](https://azure.microsoft.com/en-us/free/free-account-faq)
-- **GitHub Student Developer Pack** lists $50 in MongoDB Atlas credits and six months of Appwrite Education for eligible students. Check the current partner terms and redemption before adding either benefit to your deployment plan. [Student Developer Pack](https://education.github.com/pack)
-- **Share the app or demo URL** with judges. Keep database passwords, admin API keys, and unrestricted storage keys with the backend or hosting secrets. If the frontend directly calls a managed data API, use its documented client permissions, such as Supabase Row Level Security or Firebase Security Rules. [Supabase policies](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Firebase rules](https://firebase.google.com/docs/rules)
-- **Prepare one reset path** such as a small seed script, a database dump, or an index rebuild. Test the hosted app after a cold start and check that trial credit, project activity, and access links will still cover the review window. See [the submission guide](07-judge-access-and-submission.md).
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Azure for Students](https://azure.microsoft.com/en-us/free/students/) | Eligible Azure services | Student offer | $100 for 12 months | No | Education eligibility and verification |
+| [AWS Free Tier](https://aws.amazon.com/free/free-tier-faqs/) | Eligible AWS services | One-time credit | $100 at signup, up to another $100 | Varies | Six months or credit exhaustion |
+| [Google Cloud Free Program](https://docs.cloud.google.com/free/docs/free-cloud-features) | Eligible Google Cloud services | One-time credit | $300 for 90 days | Yes | New customer and service eligibility |
+| [Appwrite Education](https://appwrite.io/education) | Appwrite Cloud | Student offer | Six months via the GitHub Pack | Check signup | Verified GitHub Student Developer Pack |
+| [MongoDB Atlas student offer](https://www.mongodb.com/students) | MongoDB Atlas | Student offer | $50 in Atlas credits | Check signup | Verified GitHub Student Developer Pack |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Azure Free Account](https://azure.microsoft.com/en-us/free/free-account-faq) | Eligible Azure services | One-time credit | $200 for 30 days | Yes | New customer eligibility |
+| [Oracle Cloud Free Tier](https://www.oracle.com/cloud/free/faq/) | Eligible OCI services | One-time credit | $300 for up to 30 days | Yes | Eligible signup and resources |
+| [DigitalOcean signup credit](https://docs.digitalocean.com/platform/billing/signup-credit/) | Eligible DigitalOcean products | One-time credit | $5 for 90 days | Yes | Remaining balance may cover part of a service |
+
+- AWS’s newer signup usually needs no payment method, though verification can request one. Advanced signup requires one. Azure lists North Macedonia as a USD billing market. Student approval is a separate eligibility check. [Advanced AWS signup](https://docs.aws.amazon.com/accounts/latest/reference/getting-started.html) · [AWS service eligibility](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) · [Azure billing markets](https://learn.microsoft.com/en-us/azure/cost-management-billing/microsoft-customer-agreement/microsoft-customer-agreement-faq)
+- Share the **app or demo URL**. Keep database and storage credentials server-side. For direct browser access, apply the platform’s client permissions. [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Firebase Security Rules](https://firebase.google.com/docs/rules)
+- Keep a seed script, dump or index rebuild path. Test a cold start and confirm that credit, project activity, and access links cover the review window. [Judge access and submission](07-judge-access-and-submission.md)

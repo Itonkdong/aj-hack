@@ -1,38 +1,81 @@
 # Publish and demonstrate a model
 
-Provider documentation checked 4 December 2026. [Back to the guide](README.md)
+Provider documentation checked 4 December 2026. [Back to the guide](README.md) · [Tier and billing key](README.md#what-the-access-types-mean)
 
-Give judges a versioned model release and a way to try it. A model release lets them inspect or download the weights. A browser demo, endpoint, or notebook lets them run inference. Publish both when your model is the main deliverable.
+[Weight registries](#publish-downloadable-weights) · [Inference hosts](#let-judges-run-inference) · [Browser and local runtimes](#browser-and-local-runtimes) · [Release checklist](#what-to-put-in-the-model-release) · [Paid alternatives](#paid-alternatives)
+
+Pick a registry for downloads and a runtime for inference. Judges may need an account for some download or execution paths.
 
 ## Publish downloadable weights
 
-| Where | Funding and access | Best fit and practical limits |
-| --- | --- | --- |
-| **Hugging Face Hub** | Free public model repository with a publishing account. Public storage is best-effort. | Good default for Transformer weights, fine-tunes, adapters, ONNX, GGUF, speech and vision models. Push the weights, config and model card, then share the public repository and pinned revision. Large uploads are subject to storage policies. [Upload a model](https://huggingface.co/docs/hub/models-uploading) · [Storage limits](https://huggingface.co/docs/hub/storage-limits) |
-| **Kaggle Models** | Public publishing through a Kaggle account. API use is authenticated. | Organize releases as framework-specific model variations and versions, and link a Kaggle Notebook that uses a specific version. Test anonymous viewing and share an alternate download if judges need to avoid Kaggle sign-in. [Model CLI and version docs](https://github.com/Kaggle/kaggle-cli/blob/main/docs/models.md) |
-| **GitHub Releases** | Public repository and releases on GitHub Free. | Use when weights are a small binary attached to a code release, such as a classifier, small ONNX export or LoRA adapter. Each attached asset must be under 2 GiB. Include the checksum and release tag. Git LFS has separate quotas. [Releases and limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Git LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs) |
-| **GitLab Releases and Generic Packages** | Available on the Free tier. A public project can expose release metadata and artifacts configured for public access. | Version weights next to GitLab source or CI. Verify package registry permissions from a signed-out session, and check the file and storage limits. [Releases](https://docs.gitlab.com/user/project/releases/) · [Generic packages](https://docs.gitlab.com/user/packages/generic_packages/) · [GitLab.com limits](https://docs.gitlab.com/user/gitlab_com/) |
-| **Ollama registry** | Public distribution by pushing from a publisher account. Running a downloaded model uses the tester’s own hardware. | Good for an Ollama-compatible language model or adapter. Give judges the exact tagged `ollama run` command, model size and hardware needs. Publish training details and evaluation alongside it. [Import and publish a model](https://docs.ollama.com/import) |
-| **Roboflow Universe** | Publishing to Universe is optional on Roboflow’s $0 tier. | Useful for supported computer-vision workflows. Document the model and dataset versions, and verify whether the judge’s chosen download or hosted inference path requires a Roboflow account or API key. [Pricing and downloads](https://roboflow.com/pricing) · [Universe](https://universe.roboflow.com/) |
-| **Zenodo** | Free research deposit with a DOI. | Use for an archival release of weights, evaluation files and provenance. Standard deposits allow up to 50 GB and 100 files. Use a new version for changed files. [Publish a record](https://help.zenodo.org/docs/get-started/quickstart/) · [File limits](https://help.zenodo.org/docs/deposit/manage-files/) |
-| **Public object storage** | Provider-specific free allowance or trial. Billing may be required. | Use for larger downloadable artifacts when a registry’s limits or format get in the way. Provide immutable, versioned download URLs, checksums and a model card. Estimate download traffic. See [object storage options](02-databases-and-storage.md#object-storage-uploads-and-media). |
+**Top picks**
 
-ModelScope also supports versioned model publishing through its official client. Confirm account availability, upload allowances and judge downloads before relying on it from North Macedonia. [ModelScope Hub client](https://github.com/modelscope/modelscope_hub)
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face Models](https://huggingface.co/models) | Weights, adapters, cards, ONNX, GGUF | Free plan | Best-effort public storage | No | Large uploads subject to [storage policy](https://huggingface.co/docs/hub/storage-limits) |
+| [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | Binary downloads attached to source tags | Free plan | Assets under 2 GiB each | No | [Git LFS](https://docs.github.com/en/billing/concepts/product-billing/git-lfs) has separate quotas |
+| [Kaggle Models](https://www.kaggle.com/models) | Versioned weights and notebook integration | Free plan | Public model publishing | Check signup | API requires Kaggle credentials. [Model docs](https://github.com/Kaggle/kaggle-cli/blob/main/docs/models.md) |
+| [Ollama registry](https://ollama.com/search) | Ollama-compatible models and adapters | Free plan | Model pushes from an account | Check signup | Judge runs it locally. [Publish](https://docs.ollama.com/import) |
+| [Zenodo](https://zenodo.org/) | Archival weights, benchmarks and DOI | Free plan | 50 GB and 100 files per record | No | Publish changed files as a new version. [Limits](https://help.zenodo.org/docs/deposit/manage-files/) |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [ModelScope Hub](https://modelscope.ai/models) | Versioned model repos and CLI downloads | Check terms | Check account quota | Check signup | Confirm local signup and judge access. [Hub client](https://github.com/modelscope/modelscope_hub) |
+| [DagsHub](https://dagshub.com/) | MLflow registry, models, experiment runs | Free plan | Public projects and managed storage | Check signup | Confirm storage quota. Serve on separate compute. [Plans](https://dagshub.com/pricing) |
+| [Roboflow Universe](https://universe.roboflow.com/) | Computer-vision models and linked datasets | Free plan | Public publication | Check signup | Supported exports and inference have separate rules. [Plans](https://roboflow.com/pricing) |
+| [GitLab Releases](https://docs.gitlab.com/user/project/releases/) | Release pages and binary links | Free plan | Public project releases | No | Link files from a registry or storage. [Assets](https://docs.gitlab.com/user/project/releases/release_fields/) |
+| [GitLab Generic Packages](https://docs.gitlab.com/user/packages/generic_packages/) | Versioned model binaries | Free plan | Public packages within project limits | No | Set file permissions. [Limits](https://docs.gitlab.com/user/gitlab_com/) |
+
+For large files, compare [object storage providers](02-databases-and-storage.md#object-storage-uploads-and-media). Give judges a versioned download, checksum and model card. On Hugging Face, pin the revision and include the weights, config and tokenizer where required. [Model upload guide](https://huggingface.co/docs/hub/models-uploading)
 
 ## Let judges run inference
 
-| Route | Works well when | What judges get |
-| --- | --- | --- |
-| **Hosted CPU demo** | The model fits in the memory and execution limits of a free host. Good for small classifiers, OCR and shallow ML models. | A public app with a few inputs and sample results, for example a free Streamlit Community Cloud app. Use [demo hosting options](03-ai-agents-and-rag.md) for framework and quota details. [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud) |
-| **Hosted API on your app’s backend** | You can load the weights in a Python or container service and expose a bounded inference method. | An app URL or a documented API with a sample request, response and timeout. Try the model on the specific free instance before submission. See [backend hosting](01-web-apps-and-apis.md). |
-| **Hosted GPU or paid endpoint funded by eligible credits** | CPU is too slow and a specific offer covers your model, accelerator and run time. | A test link or an endpoint behind your backend. Confirm GPU eligibility, capacity, startup time, and fees for idle instances. Hugging Face dedicated Inference Endpoints are metered. Calling Inference Providers from a Free account requires purchased credits. [Endpoints pricing](https://huggingface.co/docs/inference-endpoints/pricing) · [Providers pricing](https://huggingface.co/docs/inference-providers/pricing) · [GPU and inference options](03-ai-agents-and-rag.md) |
-| **Hugging Face model-page widget** | An Inference Provider already serves that exact model. | An optional interactive widget on the model page. Providers choose the models they deploy. A card with static sample output can still demonstrate results when a live widget is unavailable. [Model widgets](https://huggingface.co/docs/hub/models-widgets) |
-| **Inference in the browser** | A supported model fits the browser’s memory, download and device budget. | A public static site. Use Transformers.js or ONNX Runtime Web for compatible models and WebLLM for supported LLMs. Test the first download, WASM or CPU fallback where supported, and WebGPU compatibility on a second device. [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) · [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html) · [WebLLM](https://webllm.mlc.ai/docs/) |
-| **Notebook or local runner** | You can ship a small evaluation split or the full release fits the evaluator’s hardware. | A runnable notebook or a local command with inputs and expected outputs. For compatible LLMs, use Ollama locally. For server deployment on hardware your team controls, vLLM is an option for supported architectures. [Ollama CLI](https://docs.ollama.com/cli) · [vLLM server](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/) · [Reproducible demos](06-notebooks-and-reproducible-demos.md) |
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Streamlit Community Cloud](https://streamlit.io/cloud) | Public Python UI, small CPU models | Free plan | Hosted CPU app | No | RAM limits and [hibernation](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app) |
+| [Render](https://render.com/) | Custom HTTP endpoint, CPU containers | Free plan | 750 instance-hours per workspace monthly | Varies | Sleeps after 15 idle minutes. [Limits](https://render.com/docs/free) |
+| [Hugging Face Spaces ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) | Gradio GPU demo for compatible models | Free plan | Up to 2 Spaces per eligible account | No | Verified email, account older than 30 days, queues |
+| [Google Colab](https://colab.research.google.com/) | Runnable evaluation notebook | Free plan | Variable CPU, GPU and TPU sessions | No | Judge account and [session limits](https://research.google.com/colaboratory/faq.html) |
+| [Modal](https://modal.com/) | Custom models served on CPU or GPU | Monthly credit | $30/month on Starter | Yes | [Overages are billed](https://modal.com/docs/guide/billing) |
+
+**More options**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face model widgets](https://huggingface.co/docs/hub/models-widgets) | Interactive preview on a model card | Check terms | Depends on model and provider | Varies | Only for weights served by a partner |
+| [Kaggle Notebooks](https://www.kaggle.com/code) | Runnable evaluation notebook | Free plan | CPU and quota-limited accelerators | No | Judge account for execution. [Notebook docs](https://www.kaggle.com/docs/notebooks) |
+
+See [AI hosting and inference providers](03-ai-agents-and-rag.md) for more GPU and API options. For a custom endpoint, share a test payload and expected response. For a model-page widget, include static examples as a fallback.
+
+## Browser and local runtimes
+
+**Top picks**
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Transformers.js](https://huggingface.co/docs/transformers.js/en/index) | Browser models, embeddings, vision, audio | Bring your own compute | Judge-device compute | N/A | Compatible ONNX weights and browser memory |
+| [Ollama](https://ollama.com/) | Local LLM runner and API | Bring your own compute | Your CPU or GPU | N/A | Compatible weights and enough RAM. [CLI](https://docs.ollama.com/cli) |
+| [ONNX Runtime Web](https://onnxruntime.ai/docs/get-started/with-javascript/web.html) | Browser inference for ONNX graphs | Bring your own compute | Judge-device compute | N/A | Operator and device compatibility |
+| [WebLLM](https://webllm.mlc.ai/) | Browser language models | Bring your own compute | Judge-device compute | N/A | WebGPU support and model download size |
+| [vLLM](https://www.vllm.ai/) | Server inference API for supported models | Bring your own compute | Your compute | N/A | Host and accelerator capacity. [Server docs](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/) |
+
+Use a [static host](01-web-apps-and-apis.md#static-frontends) for browser demos. Try them on a second device to measure the initial download and check WebGPU or WASM support.
 
 ## What to put in the model release
 
-1. Publish only weights, adapters, tokenizers and data you are allowed to redistribute. Check the base model’s license, the training-data terms and the organizer’s conditions when using VEZILKA assets. If weights cannot be shared, use a permitted demo, a model card and representative outputs.
+1. Publish only weights, adapters, tokenizers and data you are allowed to redistribute. Check the base model’s license and the training-data terms. If redistribution is restricted, share a permitted demo, a model card and representative outputs.
 2. Include the base model and exact revision, release and license, intended use, training or fine-tuning method, evaluated tasks, evaluation dataset and scores, known failure modes, and hardware needs. For Macedonian-language projects, give at least one Macedonian sample and say which languages the evaluation covers. [Hugging Face model-card fields](https://huggingface.co/docs/hub/model-cards)
 3. Package the required configuration, tokenizer or preprocessing, dependency versions, and an explicit loader. For an adapter, identify the compatible base checkpoint and whether the artifact is adapter-only or merged. State the download size, RAM or VRAM, and a verified run command. Prefer a standard format supported by your runtime, such as `safetensors` for compatible PyTorch models or ONNX for compatible portable inference. [Model upload formats](https://huggingface.co/docs/hub/models-uploading) · [Safetensors](https://huggingface.co/docs/safetensors/index)
 4. Add inputs and expected outputs plus a fallback, such as a notebook with saved outputs, a smaller model, or a short walkthrough. Test the release in a clean environment and the demo in a signed-out browser. [Judge handoff](07-judge-access-and-submission.md)
+
+## Paid alternatives
+
+| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
+| --- | --- | --- | --- | --- | --- |
+| [Hugging Face Inference Endpoints](https://huggingface.co/inference-endpoints) | Managed endpoint for your weights | Paid access | None on Free | Yes | [Compute rates vary by hardware](https://huggingface.co/docs/inference-endpoints/pricing) |
+
+See [paid AI alternatives](03-ai-agents-and-rag.md#paid-alternatives) for dedicated demo hosting and model APIs.
