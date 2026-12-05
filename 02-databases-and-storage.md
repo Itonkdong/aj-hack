@@ -1,12 +1,23 @@
-# Databases, file storage, and vector search
+# Databases, file storage and vector search
 
-[Guide home](README.md) · [Tier and billing key](README.md#what-the-access-types-mean) · [SQL](#sql-and-relational-databases) · [Document and key-value](#document-key-value-and-analytics-stores) · [Files and media](#object-storage-uploads-and-media) · [Vector search](#vector-search-and-rag-indexes) · [Funding](#credits-and-review-access)
+[← Guide home](README.md) · [How to read the tables](README.md#how-to-read-the-tables) · Provider documentation checked **4 December 2026**
 
-Provider documentation checked **4 December 2026**.
+| Section | Use it if your project needs… |
+| --- | --- |
+| [SQL and relational databases](#sql-and-relational-databases) | Tables, joins and transactions (Postgres, MySQL, SQLite) |
+| [Document, key-value and analytics stores](#document-key-value-and-analytics-stores) | JSON documents, a cache, sessions, live sync or analytical SQL |
+| [Object storage, uploads and media](#object-storage-uploads-and-media) | User uploads, images, video or large downloadable files |
+| [Vector search: managed services](#vector-search-managed-services) | A hosted vector database for RAG |
+| [Vector search: in a database you already use](#vector-search-in-a-database-you-already-use) | Vectors next to your existing Postgres, MongoDB, Firestore or Redis data |
+| [Vector search: embedded or self-hosted](#vector-search-embedded-or-self-hosted) | An index that ships with the app or runs on your own server |
+
+---
 
 ## SQL and relational databases
 
-**Top picks**
+Managed Postgres, MySQL and SQLite. Free tiers usually cap storage at 0.5–5 GB and may pause or expire idle databases.
+
+### Top picks
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -16,7 +27,7 @@ Provider documentation checked **4 December 2026**.
 | [Turso Cloud](https://turso.tech/pricing) | SQLite-compatible SQL and vectors | Free plan | 100 databases, 5 GB total | No | Monthly read and write caps |
 | [Aiven for PostgreSQL](https://aiven.io/docs/products/postgresql/concepts/pg-free-tier) | Managed Postgres and pgvector | Free plan | 1 GB disk, 1 GB RAM | No | One per service type, may power off idle |
 
-**More options**
+### More options
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -42,14 +53,23 @@ Provider documentation checked **4 December 2026**.
 | [MariaDB](https://mariadb.org/) | Relational database server | Bring your own compute | Software | N/A | Maintain the server and durable disk |
 | [MySQL Community](https://dev.mysql.com/downloads/mysql/) | Relational database server | Bring your own compute | Software | N/A | Maintain the server and durable disk |
 
+<details>
+<summary>Notes and sources</summary>
+
 - **Neon** also caps storage at 20 GB across projects. Compute or transfer exhaustion suspends compute until the next reset. **D1** counts scanned rows, so indexed queries can reduce usage. [Neon limits](https://neon.com/pricing) · [D1 limits](https://developers.cloudflare.com/d1/platform/limits/)
 - **Railway** publishes the credit on its pricing page. Check the balance in your dashboard. **Fly.io** bills the entire month from the first cent when the $5 allowance runs out. The Developer database includes up to 5 GB. The one-time no-card credit is $1 for seven days. [Railway pricing](https://railway.com/pricing) · [Fly.io billing triggers](https://docs.fly.io/about/free-plan)
 - **Azure SQL Database** includes 32 GB of backup storage as well. Azure for Students Starter is excluded. The PostgreSQL and MySQL Flexible Server offers also include 32 GB of backup storage. [Azure SQL eligibility](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier-faq?view=azuresql) · [Azure for Students](https://azure.microsoft.com/en-us/free/students/)
 - **Firebase SQL Connect** has a separate Cloud SQL trial for its first default instance. [Firebase pricing](https://firebase.google.com/pricing)
 
-## Document, key-value, and analytics stores
+</details>
 
-**Top picks**
+---
+
+## Document, key-value and analytics stores
+
+Document databases (MongoDB, Firestore), Redis-compatible caches and analytical SQL.
+
+### Top picks
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -59,7 +79,7 @@ Provider documentation checked **4 December 2026**.
 | [Firebase Realtime Database](https://firebase.google.com/docs/database/usage/billing) | Live JSON synchronization | Free plan | 1 GB stored, 10 GB downloads/month | No | 100 concurrent connections on Spark |
 | [Google BigQuery Sandbox](https://docs.cloud.google.com/bigquery/docs/sandbox) | Analytical SQL | Free plan | 10 GiB stored, 1 TiB processed/month | No | Tables, views and partitions expire after 60 days |
 
-**More options**
+### More options
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -77,12 +97,21 @@ Provider documentation checked **4 December 2026**.
 | [MongoDB Community](https://www.mongodb.com/try/download/community) | Document database server | Bring your own compute | Software | N/A | Run on a VM with persistent storage |
 | [Valkey](https://valkey.io/) | Redis-compatible cache and key-value data | Bring your own compute | Software | N/A | Configure persistence for durable data |
 
+<details>
+<summary>Notes and sources</summary>
+
 - The first payment method on an **Upstash** account moves existing free Redis, Vector, and Blob resources to paid plans. [Upstash billing behavior](https://upstash.com/docs/redis/howto/upgrade-database)
 - **Firestore** Spark includes one free database per project. Backups and point-in-time recovery require billing. Apply Security Rules if a browser or mobile client reads data directly. [Firestore limits](https://firebase.google.com/docs/firestore/pricing) · [Firebase Security Rules](https://firebase.google.com/docs/rules)
 
+</details>
+
+---
+
 ## Object storage, uploads and media
 
-**Top picks**
+S3-style buckets and media services for uploads, images, video and large downloads. Egress limits matter more than storage here.
+
+### Top picks
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -92,7 +121,7 @@ Provider documentation checked **4 December 2026**.
 | [Cloudinary](https://cloudinary.com/pricing) | Image/video storage and transformation | Free plan | 25 monthly credits | No | Storage, delivery and transforms share credits |
 | [Upstash Blob](https://upstash.com/pricing/blob) | Object storage and downloads | Free plan | 1 GB, 10 GB egress/month | No | Hard egress and operation caps |
 
-**More options**
+### More options
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -109,13 +138,20 @@ Provider documentation checked **4 December 2026**.
 | [Mux Video](https://www.mux.com/pricing) | On-demand video processing and streaming | Free plan | 10 videos, 100K delivery minutes/month | No | Plan media limits apply |
 | [SeaweedFS](https://github.com/seaweedfs/seaweedfs) | S3-compatible file and object storage | Bring your own compute | Software | N/A | Supply a server, disk, and network |
 
-Use public buckets for intentionally public files and private buckets for signed downloads. Check expiry on signed links and whether judges can open them. An immutable file can live on a [static host](01-web-apps-and-apis.md) or a [versioned repository](05-datasets.md). For downloadable artifacts, see [Models](04-models.md) and [Datasets](05-datasets.md). [Bucket access model](https://supabase.com/docs/guides/storage/buckets/fundamentals) · [R2 public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/)
+<details>
+<summary>Notes and sources</summary>
 
-## Vector search and RAG indexes
+Use public buckets for intentionally public files and private buckets for signed downloads. Check expiry on signed links. An immutable file can live on a [static host](01-web-apps-and-apis.md) or a [versioned repository](04-datasets.md). For downloadable artifacts, see [Models](03-models.md) and [Datasets](04-datasets.md). [Bucket access model](https://supabase.com/docs/guides/storage/buckets/fundamentals) · [R2 public buckets](https://developers.cloudflare.com/r2/buckets/public-buckets/)
 
-### Managed vector and hybrid search
+</details>
 
-**Top picks**
+---
+
+## Vector search: managed services
+
+Hosted vector databases. Free clusters are small and often suspend after about a week idle.
+
+### Top picks
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -125,7 +161,7 @@ Use public buckets for intentionally public files and private buckets for signed
 | [Cloudflare Vectorize](https://developers.cloudflare.com/vectorize/platform/pricing/) | Managed vector search for Workers | Free plan | 5M stored, 30M queried dimensions/month | No | Dimensions determine index capacity |
 | [Upstash Vector](https://upstash.com/pricing/vector) | HTTP vector search | Free plan | 10K queries/day, 1 GB data | No | 1,536 dimensions/vector, 200M dimensions total |
 
-**More options**
+### More options
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -139,9 +175,13 @@ Use public buckets for intentionally public files and private buckets for signed
 | [Pinecone Standard](https://www.pinecone.io/pricing/) | Managed vector search | One-time credit | Separate provider trial credit | Check signup | Paid plan after trial |
 | [Zilliz Cloud paid cluster trial](https://docs.zilliz.com/docs/free-trials) | Managed Milvus Serverless or Dedicated | One-time credit | Provider trial credits | Varies | Different terms from regular Free clusters |
 
-### Reuse a database you already run
+---
 
-**Top picks**
+## Vector search: in a database you already use
+
+Vector indexes inside an existing database, such as pgvector in Postgres. No extra service, but vectors share that database's quota.
+
+### Top picks
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -151,7 +191,7 @@ Use public buckets for intentionally public files and private buckets for signed
 | [Firestore vector search](https://firebase.google.com/docs/firestore/vector-search) | Nearest-neighbor document search | Included with base plan | Firestore Spark quota | No | Index-entry reads consume quota |
 | [Turso vector search](https://turso.tech/blog/one-postgres-a-database-per-user-or-both) | SQLite-compatible vector queries | Included with base plan | Free Turso quota or local runtime | No | Shares app data quota |
 
-**More options**
+### More options
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -163,9 +203,13 @@ Use public buckets for intentionally public files and private buckets for signed
 | [Azure Database for PostgreSQL](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/vector-search) | PostgreSQL with pgvector | Limited trial | Eligible Flexible Server quota | Varies | Confirm extension and SKU |
 | [Redis Cloud vector search](https://redis.io/faq/doc/28x16buszr/can-i-use-redis-as-a-vector-database) | In-memory vector search | Included with base plan | 30 MB on Free Redis Cloud | No | Dataset and index must fit RAM |
 
-### Embedded or self-hosted
+---
 
-**Top picks**
+## Vector search: embedded or self-hosted
+
+Open-source indexes that run inside your app or on your own server. No quotas, but you provide memory and persistent storage.
+
+### Top picks
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -175,7 +219,7 @@ Use public buckets for intentionally public files and private buckets for signed
 | [LanceDB Embedded](https://www.lancedb.com/lp/lancedb-oss-vs-pylance) | In-process vector retrieval | Bring your own compute | Software | N/A | Bundle the index or attach a disk |
 | [Qdrant](https://qdrant.tech/documentation/install/) | Vector database server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
 
-**More options**
+### More options
 
 | Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
 | --- | --- | --- | --- | --- | --- |
@@ -185,28 +229,11 @@ Use public buckets for intentionally public files and private buckets for signed
 | [OpenSearch](https://docs.opensearch.org/latest/install-and-configure/install-opensearch/docker/) | Keyword and vector search server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
 | [Typesense](https://typesense.org/docs/guide/install-typesense.html) | Keyword and hybrid search server | Bring your own compute | Software | N/A | Provide memory and persistent storage |
 
-A static index can ship with the app. An index that accepts updates needs persistence and a rebuild route. Quotas vary with embedding dimensions, metadata and index type. Inference and embedding quotas are separate. [AI agents and RAG](03-ai-agents-and-rag.md) · [App hosting](01-web-apps-and-apis.md)
+<details>
+<summary>Notes and sources</summary>
 
-## Credits and review access
+A static index can ship with the app. An index that accepts updates needs persistence and a rebuild route. Quotas vary with embedding dimensions, metadata and index type. Inference and embedding quotas are separate. [App hosting](01-web-apps-and-apis.md)
 
-**Top picks**
+</details>
 
-| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
-| --- | --- | --- | --- | --- | --- |
-| [Azure for Students](https://azure.microsoft.com/en-us/free/students/) | Eligible Azure services | Student offer | $100 for 12 months | No | Education eligibility and verification |
-| [AWS Free Tier](https://aws.amazon.com/free/free-tier-faqs/) | Eligible AWS services | One-time credit | $100 at signup, up to another $100 | Varies | Six months or credit exhaustion |
-| [Google Cloud Free Program](https://docs.cloud.google.com/free/docs/free-cloud-features) | Eligible Google Cloud services | One-time credit | $300 for 90 days | Yes | New customer and service eligibility |
-| [Appwrite Education](https://appwrite.io/education) | Appwrite Cloud | Student offer | Six months via the GitHub Pack | Check signup | Verified GitHub Student Developer Pack |
-| [MongoDB Atlas student offer](https://www.mongodb.com/students) | MongoDB Atlas | Student offer | $50 in Atlas credits | Check signup | Verified GitHub Student Developer Pack |
-
-**More options**
-
-| Provider | Supports | Access type | Included usage or credit | Card needed | Main limit |
-| --- | --- | --- | --- | --- | --- |
-| [Azure Free Account](https://azure.microsoft.com/en-us/free/free-account-faq) | Eligible Azure services | One-time credit | $200 for 30 days | Yes | New customer eligibility |
-| [Oracle Cloud Free Tier](https://www.oracle.com/cloud/free/faq/) | Eligible OCI services | One-time credit | $300 for up to 30 days | Yes | Eligible signup and resources |
-| [DigitalOcean signup credit](https://docs.digitalocean.com/platform/billing/signup-credit/) | Eligible DigitalOcean products | One-time credit | $5 for 90 days | Yes | Remaining balance may cover part of a service |
-
-- AWS’s newer signup usually needs no payment method, though verification can request one. Advanced signup requires one. Azure lists North Macedonia as a USD billing market. Student approval is a separate eligibility check. [Advanced AWS signup](https://docs.aws.amazon.com/accounts/latest/reference/getting-started.html) · [AWS service eligibility](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html) · [Azure billing markets](https://learn.microsoft.com/en-us/azure/cost-management-billing/microsoft-customer-agreement/microsoft-customer-agreement-faq)
-- Share the **app or demo URL**. Keep database and storage credentials server-side. For direct browser access, apply the platform’s client permissions. [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) · [Firebase Security Rules](https://firebase.google.com/docs/rules)
-- Keep a seed script, dump or index rebuild path. Test a cold start and confirm that credit, project activity, and access links cover the review window. [Judge access and submission](07-judge-access-and-submission.md)
+Credits: [cloud and student credits](01-web-apps-and-apis.md#appendix-cloud-and-student-credits).
